@@ -1,5 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Favoritos | Sangres del Uruguay</title>
+
 <style>
-/* PADRILLOS DESTACADOS DE LA TEMPORADA */
+:root {
+    --azul: #173b72;
+    --azul2: #245592;
+    --marino: #17233b;
+    --dorado: #b89a56;
+    --fondo: #f4f6fa;
+    --blanco: #ffffff;
+    --texto: #20242a;
+    --gris: #6b7280;
+    --borde: #e0e5ed;
+    --verde: #21834f;
+    --verde-fondo: #e8f5ed;
+    --amarillo: #946c13;
+    --amarillo-fondo: #fff5d8;
+    --rojo: #a43c3c;
+    --rojo-fondo: #f9e8e8;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+a { color: inherit; }
+
+button, input, select { font: inherit; }
+
+button { cursor: pointer; }
+
+button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.sitio-layout {
+    min-height: 100vh;
+    display: flex;
+}
+
+.sidebar {
+    width: 246px;
+    flex: 0 0 246px;
+    background: var(--marino);
+    color: white;
+    min-height: 100vh;
+    padding: 26px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 30;
+}
+
+.marca-sitio {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+    padding: 0 7px 18px;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+    min-height: 190px;
+    overflow: hidden;
+}
+
+.marca-sitio img {
+    display: block;
+    flex: 0 0 auto;
+    width: 170px;
+    height: 170px;
+    max-width: none;
+    object-fit: contain;
+    transform: scale(2.15);
+    transition: transform .18s ease;
+}
+
+.marca-sitio:hover img,
+.marca-sitio:focus-visible img {
+    transform: scale(2.25);
+}
+
+.marca-sitio:focus-visible {
+    outline: 2px solid var(--dorado);
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+
+.etiqueta-menu {
+    margin: 26px 11px 9px;
+    color: #aeb8ca;
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.enlace-menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 12px;
+    margin: 3px 0;
+    color: #e6eaf1;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.enlace-menu:hover,
+.enlace-menu.activo {
+    background: rgba(184,154,86,.14);
+    color: #e8d3a4;
+}
+
+.icono-menu {
+    width: 20px;
+    flex: 0 0 20px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sitio-principal {
+    min-width: 0;
+    flex: 1;
+}
+
+.barra-superior,
+.boton-menu,
+.fondo-menu {
+    display: none;
+}
+
+main {
+    width: 100%;
+    max-width: 1530px;
+    margin: 0 auto;
+    padding: 30px clamp(18px,3vw,48px) 60px;
+}
+
+main:has(.cabecera-raid),
+main:has(.ficha-caballo) {
+    max-width: 1320px;
+}
+
+h2, h3 { color: var(--marino); }
+h2 { margin-top: 0; }
+
+.subtitulo {
+    color: var(--gris);
+    line-height: 1.45;
+}
+
+.portada-hero {
+    background: var(--marino);
+    color: white;
+    border-radius: 16px;
+    padding: 27px clamp(20px,3vw,38px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.portada-hero h1 {
+    margin: 0 0 9px;
+    color: white;
+    font-size: clamp(25px,3vw,36px);
+    letter-spacing: .045em;
+}
+
+.portada-hero p {
+    margin: 0;
+    color: #c4ad7d;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cabecera-bloque {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 30px 0 15px;
+}
+
+.cabecera-bloque h2 {
+    color: var(--marino);
+    font-size: clamp(19px,2vw,24px);
+    margin: 0;
+}
+
+.cabecera-bloque p {
+    color: #68768a;
+    font-size: 13px;
+    margin: 6px 0 0;
+    line-height: 1.5;
+}
+
+.tarjeta {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.tarjeta > h3:first-child {
+    margin-top: 0;
+}
+
+.mensaje {
+    padding: 15px;
+    border-radius: 10px;
+    background: #eef2f7;
+    color: var(--gris);
+    margin: 12px 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mensaje-exito {
+    background: var(--verde-fondo);
+    color: var(--verde);
+}
+
+.mensaje-error {
+    background: var(--rojo-fondo);
+    color: var(--rojo);
+}
+
+.mensaje-aviso {
+    background: var(--amarillo-fondo);
+    color: var(--amarillo);
+}
+
+.grupo-fecha {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: clamp(14px,2vw,23px);
+    margin: 16px 0 24px;
+    box-shadow: 0 4px 16px rgba(15,23,42,.035);
+}
+
+.grupo-fecha h3 {
+    margin: 0 0 16px;
+    color: var(--marino);
+    font-size: clamp(16px,2vw,20px);
+}
+
+.lista-competencias {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 13px;
+}
+
+.competencia {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 18px;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.competencia:hover {
+    transform: translateY(-2px);
+    border-color: var(--dorado);
+    box-shadow: 0 7px 18px rgba(0,0,0,.07);
+}
+
+.competencia h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    color: var(--marino);
+}
+
+.meta {
+    color: var(--gris);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.competencia .meta {
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.estado {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.estado-verde {
+    background: var(--verde-fondo);
+    color: var(--verde);
+}
+
+.estado-amarillo {
+    background: var(--amarillo-fondo);
+    color: var(--amarillo);
+}
+
+.estado-rojo {
+    background: var(--rojo-fondo);
+    color: var(--rojo);
+}
+
+.accion-tarjeta {
+    display: block;
+    margin-top: auto;
+    padding-top: 17px;
+    color: var(--azul);
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.accesos-temporada {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.acceso-temporada {
+    display: block;
+    border-radius: 14px;
+    padding: 24px;
+    text-decoration: none;
+    border: 1px solid #dce2eb;
+    background: white;
+    min-height: 150px;
+}
+
+.acceso-temporada.destacado {
+    background: var(--marino);
+    border-color: var(--marino);
+    color: white;
+}
+
+.icono-acceso {
+    font-size: 23px;
+    color: var(--dorado);
+}
+
+.acceso-temporada h3 {
+    margin: 13px 0 8px;
+    font-size: 20px;
+    color: inherit;
+}
+
+.acceso-temporada p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.acceso-temporada.destacado p {
+    color: #cdd6e5;
+}
+
+.link-acceso {
+    display: block;
+    margin-top: 18px;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+/* NAVEGACIÓN DE TEMPORADAS */
+
+.pestanas-temporada {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 22px;
+}
+
+.pestana-temporada {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 18px;
+    background: white;
+    color: var(--marino);
+    border: 1px solid #dce2eb;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.pestana-temporada:hover {
+    border-color: var(--dorado);
+}
+
+.pestana-temporada.activa {
+    background: var(--marino);
+    color: white;
+    border-color: var(--marino);
+}
+
+.pestanas-distancia {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+    margin: 16px 0 20px;
+}
+
+.pestana-distancia {
+    display: block;
+    padding: 17px 20px;
+    border: 1px solid #dce2eb;
+    border-radius: 12px;
+    background: white;
+    color: var(--marino);
+    text-decoration: none;
+}
+
+.pestana-distancia strong {
+    display: block;
+    font-size: 16px;
+}
+
+.pestana-distancia.activa {
+    background: var(--marino);
+    border-color: var(--marino);
+    color: white;
+}
+
+/* ESTADÍSTICAS */
+
+.menu-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin: 18px 0 26px;
+}
+
+.opcion-estadistica {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 19px 16px;
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    color: var(--marino);
+    text-decoration: none;
+    min-width: 0;
+}
+
+.opcion-estadistica:hover {
+    border-color: var(--dorado);
+}
+
+.opcion-estadistica.activa {
+    background: var(--marino);
+    border-color: var(--marino);
+    color: white;
+}
+
+.opcion-estadistica strong {
+    display: block;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.opcion-estadistica small {
+    display: block;
+    color: #718096;
+    font-size: 11px;
+    margin-top: 5px;
+    line-height: 1.4;
+}
+
+.opcion-estadistica.activa small {
+    color: #c5cfdf;
+}
+
+.icono-estadistica {
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    color: var(--dorado);
+}
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--borde);
+    border-radius: 11px;
+    background: white;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th, td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e7e9ed;
+    text-align: left;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+th {
+    background: #f1f3f6;
+    color: var(--azul);
+    white-space: nowrap;
+}
+
+tr:last-child td {
+    border-bottom: 0;
+}
+
+.tabla-estadisticas {
+    min-width: 720px;
+}
+
+.tabla-estadisticas th,
+.tabla-estadisticas td {
+    text-align: center;
+}
+
+.tabla-estadisticas th:nth-child(2),
+.tabla-estadisticas td:nth-child(2) {
+    text-align: left;
+    min-width: 175px;
+}
+
+.tabla-estadisticas a {
+    color: var(--azul);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.tabla-estadisticas a:hover {
+    text-decoration: underline;
+}
+
+.tabla-estadisticas tbody tr:hover {
+    background: #f8f9fc;
+}
+
+.tabla-estadisticas td:first-child {
+    font-weight: 800;
+    color: #8f7746;
+}
+
+.tabla-estadisticas td:last-child {
+    font-weight: 800;
+    color: var(--marino);
+    background: #faf8f3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tabla-estadisticas th:last-child {
+    background: #eee9de;
+}
+
+.copa-puesto {
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.copa-puesto-1 { color: #b89a56; }
+.copa-puesto-2 { color: #a5abb4; }
+.copa-puesto-3 { color: #b47b57; }
+
+.boton-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    padding: 11px 15px;
+    background: white;
+    color: var(--marino);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.boton-secundario:hover {
+    border-color: var(--dorado);
+    background: #faf8f3;
+}
+
+.boton-principal {
+    background: var(--marino);
+    border-color: var(--marino);
+    color: white;
+}
+
+.boton-principal:hover {
+    background: #253653;
+}
+
+.acciones-estadisticas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 16px 0;
+}
+
+.buscador-ranking {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    background: white;
+    color: var(--texto);
+    outline: none;
+    font-size: 13px;
+}
+
+.buscador-ranking:focus {
+    border-color: var(--dorado);
+}
+
+.nota-estadistica {
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.65;
+    margin: 14px 0 0;
+}
+
+.lista-podios {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 15px;
+}
+
+.podio-competencia {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.podio-cabecera {
+    padding: 17px 18px;
+    background: #f8f9fb;
+    border-bottom: 1px solid var(--borde);
+}
+
+.podio-cabecera h3 {
+    margin: 5px 0 7px;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.podio-cabecera a {
+    text-decoration: none;
+}
+
+.podio-cabecera a:hover {
+    text-decoration: underline;
+}
+
+.podio-fecha {
+    font-size: 11px;
+    color: #718096;
+    font-weight: 700;
+}
+
+.podio-cuerpo {
+    padding: 8px 17px 12px;
+}
+
+.podio-fila {
+    display: grid;
+    grid-template-columns: 25px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.podio-fila:last-child {
+    border-bottom: 0;
+}
+
+.podio-nombre {
+    color: var(--marino);
+    font-size: 13px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.podio-nombre a {
+    text-decoration: none;
+}
+
+.podio-nombre a:hover {
+    text-decoration: underline;
+}
+
+.podio-velocidad {
+    color: var(--marino);
+    font-weight: 800;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.podio-ranking {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 13px;
+    margin-bottom: 25px;
+}
+
+.podio-ranking-item {
+    background: white;
+    border: 1px solid var(--borde);
+    border-top: 3px solid var(--dorado);
+    border-radius: 12px;
+    padding: 22px 14px;
+    text-align: center;
+    min-width: 0;
+}
+
+.podio-ranking-item.plata {
+    border-top-color: #a5abb4;
+}
+
+.podio-ranking-item.bronce {
+    border-top-color: #b47b57;
+}
+
+.podio-ranking-item .copa-puesto {
+    width: 35px;
+    height: 35px;
+    margin-bottom: 15px;
+}
+
+.podio-ranking-item .nombre {
+    color: var(--marino);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.podio-ranking-item a {
+    text-decoration: none;
+}
+
+.podio-ranking-item .puntos {
+    display: block;
+    margin-top: 10px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #9a7e43;
+}
+
+.estadisticas-destacadas {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 13px;
+    margin: 18px 0 26px;
+}
+
+.estadistica-caballo {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 19px;
+    min-width: 0;
+}
+
+.estadistica-caballo .tipo {
+    display: block;
+    color: #65738a;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.estadistica-caballo .nombre {
+    color: var(--marino);
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.estadistica-caballo a {
+    text-decoration: none;
+}
+
+.estadistica-caballo a:hover {
+    text-decoration: underline;
+}
+
+.estadistica-caballo .cantidad {
+    display: block;
+    margin-top: 11px;
+    font-size: 25px;
+    color: #9a7e43;
+    font-weight: 800;
+}
+
+.estadistica-caballo .detalle {
+    color: #65738a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.registros-distancia {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 13px;
+    margin-bottom: 26px;
+}
+
+.registro-deportivo {
+    padding: 20px;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    background: white;
+    min-width: 0;
+}
+
+.registro-deportivo .distancia {
+    color: #718096;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+
+.registro-deportivo .valor {
+    display: block;
+    color: #9a7e43;
+    font-size: 29px;
+    font-weight: 800;
+    margin: 10px 0 13px;
+}
+
+.registro-deportivo .nombre {
+    color: var(--marino);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.registro-deportivo a {
+    text-decoration: none;
+}
+
+.registro-deportivo a:hover {
+    text-decoration: underline;
+}
+
+.registro-deportivo .detalle {
+    margin-top: 9px;
+    font-size: 12px;
+    color: #65738a;
+    line-height: 1.65;
+}
+
+.registro-empatado {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--borde);
+}
+
+.resumen-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 15px;
+    margin-bottom: 26px;
+}
+
+.dato-estadistica {
+    padding: 24px;
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+}
+
+.dato-estadistica strong {
+    display: block;
+    font-size: 30px;
+    color: var(--marino);
+}
+
+.dato-estadistica span {
+    color: #65738a;
+    font-size: 13px;
+}
+
+/* PADRILLOS DESTACADOS */
 
 .padrillos-lista {
     display: grid;
@@ -91,15 +1023,2239 @@
     color: white;
     border-color: var(--marino);
 }
-</style>
 
+/* COMPETENCIAS Y VOTACIONES */
+
+.cabecera-raid {
+    text-align: center;
+}
+
+.cabecera-raid h2 {
+    margin-bottom: 8px;
+    font-size: clamp(26px,5vw,38px);
+}
+
+.top4 {
+    border: 2px solid var(--dorado);
+    background: #fffdf7;
+}
+
+.top4 h3 {
+    text-align: center;
+    margin: 0 0 16px;
+    font-size: 23px;
+}
+
+.ranking-lista {
+    display: grid;
+    gap: 10px;
+}
+
+.ranking-fila {
+    display: grid;
+    grid-template-columns: 42px minmax(0,1fr) 80px;
+    gap: 10px;
+    align-items: center;
+    background: white;
+    border: 1px solid #ece6d8;
+    border-radius: 10px;
+    padding: 12px 13px;
+}
+
+.ranking-puesto {
+    text-align: center;
+    color: var(--dorado);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.ranking-nombre {
+    color: var(--azul);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.ranking-porcentaje {
+    text-align: right;
+    color: var(--azul);
+    font-weight: 800;
+    font-size: 18px;
+}
+
+.nomina {
+    display: grid;
+    gap: 10px;
+}
+
+.caballo-voto {
+    display: grid;
+    grid-template-columns: 58px minmax(0,1fr) auto;
+    gap: 12px;
+    align-items: center;
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 11px;
+    padding: 14px;
+}
+
+.numero-marcacion {
+    text-align: center;
+    color: var(--azul);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.caballo-info {
+    min-width: 0;
+}
+
+.caballo-nombre {
+    display: inline-block;
+    color: var(--azul);
+    font-weight: 800;
+    text-decoration: none;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.caballo-nombre:hover {
+    text-decoration: underline;
+}
+
+.caballo-detalle {
+    margin-top: 4px;
+    color: var(--gris);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.boton-votar {
+    border: 0;
+    border-radius: 8px;
+    background: var(--azul);
+    color: white;
+    padding: 10px 16px;
+    font-weight: 700;
+    min-width: 82px;
+}
+
+.boton-votar:hover {
+    background: var(--azul2);
+}
+
+.porcentaje-publico {
+    min-width: 70px;
+    text-align: right;
+    color: var(--azul);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.barra {
+    width: 100%;
+    height: 7px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: #e7eaf0;
+    overflow: hidden;
+}
+
+.barra span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--dorado);
+}
+
+/* FICHAS DEPORTIVAS */
+
+.ficha-caballo h2 {
+    margin-bottom: 6px;
+    font-size: clamp(28px,5vw,40px);
+}
+
+.datos-caballo {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.dato {
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    padding: 12px;
+    background: #fafbfc;
+}
+
+.dato strong {
+    display: block;
+    color: var(--gris);
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.resumen-deportivo {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 9px;
+    margin: 18px 0;
+}
+
+.resumen-item {
+    text-align: center;
+    padding: 13px 8px;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    background: white;
+}
+
+.resumen-item strong {
+    display: block;
+    color: var(--azul);
+    font-size: 22px;
+}
+
+.resumen-item small {
+    color: var(--gris);
+}
+
+.premio-feu {
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* DISEÑO RESPONSIVO */
+
+@media (max-width: 1200px) {
+
+    .estadisticas-destacadas {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .registros-distancia {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .menu-estadisticas {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 1100px) {
+
+    .sidebar {
+        width: 216px;
+        flex-basis: 216px;
+    }
+
+    .lista-competencias {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width: 760px) {
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100dvh;
+        width: min(82vw,290px);
+        transform: translateX(-105%);
+        transition: transform .2s ease;
+        box-shadow: 12px 0 28px rgba(0,0,0,.12);
+    }
+
+    body.menu-abierto .sidebar {
+        transform: translateX(0);
+    }
+
+    body.menu-abierto .fondo-menu {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(9,18,35,.52);
+        border: 0;
+        z-index: 20;
+    }
+
+    .barra-superior {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        min-height: 56px;
+        padding: 9px 14px;
+        background: var(--marino);
+    }
+
+    .boton-menu {
+        display: block;
+        background: transparent;
+        border: 1px solid rgba(255,255,255,.32);
+        color: white;
+        border-radius: 8px;
+        font-size: 20px;
+        padding: 6px 11px;
+    }
+
+    main {
+        padding: 18px 14px 45px;
+    }
+
+    .portada-hero {
+        padding: 22px 18px;
+    }
+
+    .lista-competencias,
+    .accesos-temporada,
+    .lista-podios {
+        grid-template-columns: 1fr;
+    }
+
+    .grupo-fecha {
+        padding: 14px;
+    }
+
+    .competencia {
+        padding: 17px;
+    }
+
+    .tarjeta {
+        padding: 15px;
+    }
+
+    .caballo-voto {
+        grid-template-columns: 44px minmax(0,1fr) auto;
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .accion-voto,
+    .porcentaje-publico {
+        grid-column: 3;
+        justify-self: end;
+        text-align: right;
+    }
+
+    .datos-caballo {
+        grid-template-columns: 1fr;
+    }
+
+    .resumen-deportivo {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .ranking-fila {
+        grid-template-columns: 34px minmax(0,1fr) 62px;
+        min-width: 0;
+    }
+
+    .podio-ranking {
+        grid-template-columns: 1fr;
+    }
+
+    .podio-ranking-item {
+        padding: 20px;
+    }
+
+    .resumen-estadisticas {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .dato-estadistica {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 620px) {
+
+    .pestanas-distancia {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 9px;
+    }
+
+    .pestana-distancia {
+        padding: 14px 9px;
+        text-align: center;
+    }
+
+    .pestana-distancia strong {
+        font-size: 13px;
+    }
+
+    .pestana-temporada {
+        flex: 1;
+        justify-content: center;
+        padding: 12px 10px;
+        font-size: 12px;
+    }
+
+    .estadisticas-destacadas,
+    .registros-distancia {
+        grid-template-columns: 1fr;
+    }
+
+    .opcion-estadistica {
+        padding: 15px;
+    }
+
+    .acciones-estadisticas {
+        align-items: stretch;
+    }
+
+    .buscador-ranking {
+        width: 100%;
+    }
+
+    .boton-secundario {
+        flex-grow: 1;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sitio-layout">
+
+    <aside class="sidebar" id="menuFavoritos"
+        aria-label="Navegación de Favoritos">
+
+        <a href="favoritos.html"
+            class="marca-sitio"
+            aria-label="Favoritos: volver al inicio"
+            title="Volver al inicio de Favoritos">
+
+            <img src="logo-favoritos.png"
+                alt="Logo de Favoritos"
+                onerror="this.style.display='none'">
+        </a>
+
+        <div class="etiqueta-menu">Navegación</div>
+
+        <a class="enlace-menu"
+            data-menu="inicio"
+            href="favoritos.html">
+
+            <span class="icono-menu">⌂</span>
+            Inicio
+        </a>
+
+        <a class="enlace-menu"
+            data-menu="temporada"
+            id="enlaceTemporada"
+            href="favoritos.html?vista=temporada">
+
+            <span class="icono-menu">♛</span>
+            Temporada actual
+        </a>
+
+        <div class="etiqueta-menu">Archivo histórico</div>
+
+        <div id="menuArchivos"></div>
+
+        <div id="menuProximaTemporada"></div>
+
+        <div class="etiqueta-menu">Página</div>
+
+        <a class="enlace-menu" href="index.html">
+            <span class="icono-menu">↗</span>
+            Página principal
+        </a>
+
+    </aside>
+
+    <button type="button"
+        class="fondo-menu"
+        aria-label="Cerrar menú"
+        onclick="cerrarMenu()">
+    </button>
+
+    <div class="sitio-principal">
+
+        <header class="barra-superior">
+            <button type="button"
+                class="boton-menu"
+                id="botonMenu"
+                aria-label="Abrir menú"
+                aria-controls="menuFavoritos"
+                aria-expanded="false"
+                onclick="alternarMenu()">
+                &#9776;
+            </button>
+        </header>
+
+        <main id="app">
+            <div class="mensaje">Cargando...</div>
+        </main>
+
+    </div>
+
+</div>
 <script>
+
+/* ==========================================================
+   CONFIGURACIÓN
+========================================================== */
+
+const SUPABASE_URL =
+    "https://arsjvaueyjwntefogmqz.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_Q180CMeKmdMMVRa3WUBvIQ_0ceNY6zK";
+
+const app = document.getElementById("app");
+
+let intervaloVotacion = null;
+let textoPodiosActual = "";
+let rankingActual = [];
+let rankingExpandido = false;
+let padrillosTemporada = null;
+
+const formatoDecimal = new Intl.NumberFormat("es-UY", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+
+const formatoEntero = new Intl.NumberFormat("es-UY");
+
+/* ==========================================================
+   UTILIDADES
+========================================================== */
+
+function escapar(valor) {
+    return String(valor ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function numeroValido(valor) {
+    if (
+        valor === null ||
+        valor === undefined ||
+        String(valor).trim() === ""
+    ) {
+        return null;
+    }
+
+    const numero = Number(
+        String(valor).trim().replace(",", ".")
+    );
+
+    return Number.isFinite(numero) ? numero : null;
+}
+
+function numeroOrden(valor) {
+    if (
+        valor === null ||
+        valor === undefined ||
+        String(valor).trim() === ""
+    ) {
+        return 999999;
+    }
+
+    const limpio = String(valor)
+        .replace(/[^0-9.-]/g, "");
+
+    if (!limpio) return 999999;
+
+    const numero = Number(limpio);
+
+    return Number.isFinite(numero)
+        ? numero
+        : 999999;
+}
+
+function puntosFormateados(centavos) {
+    return formatoDecimal.format(centavos / 100);
+}
+
+function velocidadFormateada(valor) {
+    const numero = numeroValido(valor);
+
+    return numero !== null && numero > 0
+        ? formatoDecimal.format(numero) + " km/h"
+        : "Sin promedio";
+}
+
+function normalizarTexto(valor) {
+    return String(valor ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toUpperCase();
+}
+
+function nombreCompetencia(nombre) {
+    const limpio = String(nombre || "")
+        .trim()
+        .replace(/^["“”]+|["“”]+$/g, "")
+        .trim();
+
+    return limpio ? `“${limpio}”` : "Competencia";
+}
+
+function fechaUY(fecha) {
+    if (!fecha) return "-";
+
+    const partes = String(fecha).split("-");
+
+    if (partes.length !== 3) {
+        return String(fecha);
+    }
+
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+function fechaLarga(fecha) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fecha || ""))) {
+        return fechaUY(fecha);
+    }
+
+    const [anio, mes, dia] = fecha.split("-").map(Number);
+
+    return new Intl.DateTimeFormat("es-UY", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+    }).format(new Date(Date.UTC(anio, mes - 1, dia)));
+}
+
+function nombreEstado(estado) {
+    const mapa = {
+        borrador: "Borrador",
+        votacion_abierta: "Votación abierta",
+        votacion_cerrada: "Votación cerrada",
+        resultado_provisorio: "Resultado provisorio",
+        resultado_definitivo: "Resultado definitivo"
+    };
+
+    return mapa[estado] || estado || "-";
+}
+
+function claseEstado(estado) {
+    if (
+        estado === "votacion_abierta" ||
+        estado === "resultado_definitivo"
+    ) {
+        return "estado-verde";
+    }
+
+    if (estado === "votacion_cerrada") {
+        return "estado-rojo";
+    }
+
+    return "estado-amarillo";
+}
+
+function estadoResultado(resultado) {
+    return normalizarTexto(resultado?.estado_resultado)
+        .replaceAll(" ", "_");
+}
+
+function esClasificado(resultado) {
+    return estadoResultado(resultado) === "CLASIFICADO";
+}
+
+function esNC(resultado) {
+    const estado = estadoResultado(resultado);
+
+    return estado === "NC" ||
+        estado === "NO_CLASIFICADO";
+}
+
+function porcentaje(cantidad, total) {
+    if (!total) return 0;
+
+    return Math.round(
+        Number(cantidad) / Number(total) * 100
+    );
+}
+
+function generarUUID() {
+    if (window.crypto && crypto.randomUUID) {
+        return crypto.randomUUID();
+    }
+
+    return Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2) + "-" +
+        Math.random().toString(36).slice(2);
+}
+
+function obtenerVoterKey() {
+    let key = localStorage.getItem("favoritosVoterKey");
+
+    if (!key) {
+        key = generarUUID();
+
+        localStorage.setItem(
+            "favoritosVoterKey",
+            key
+        );
+    }
+
+    return key;
+}
+
+function votoLocal(competenciaId) {
+    return localStorage.getItem(
+        "favoritosVotoRaid_" + competenciaId
+    );
+}
+
+function alternarMenu() {
+    const abierto =
+        document.body.classList.toggle("menu-abierto");
+
+    document.getElementById("botonMenu")
+        .setAttribute("aria-expanded", String(abierto));
+}
+
+function cerrarMenu() {
+    document.body.classList.remove("menu-abierto");
+
+    document.getElementById("botonMenu")
+        .setAttribute("aria-expanded", "false");
+}
+
+document.addEventListener("keydown", evento => {
+    if (evento.key === "Escape") cerrarMenu();
+});
+
+document.querySelectorAll(".sidebar a").forEach(enlace => {
+    enlace.addEventListener("click", cerrarMenu);
+});
+
+function detenerContador() {
+    if (intervaloVotacion !== null) {
+        clearInterval(intervaloVotacion);
+        intervaloVotacion = null;
+    }
+}
+
+/* ==========================================================
+   SUPABASE
+========================================================== */
+
+function headersPublicos(extra = {}) {
+    return {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        ...extra
+    };
+}
+
+async function apiGet(ruta) {
+    const respuesta = await fetch(
+        SUPABASE_URL + "/rest/v1/" + ruta,
+        {
+            headers: headersPublicos()
+        }
+    );
+
+    if (!respuesta.ok) {
+        throw new Error(await respuesta.text());
+    }
+
+    return respuesta.json();
+}
+
+async function apiPost(tabla, datos) {
+    const respuesta = await fetch(
+        SUPABASE_URL + "/rest/v1/" + tabla,
+        {
+            method: "POST",
+            headers: headersPublicos({
+                Prefer: "return=minimal"
+            }),
+            body: JSON.stringify(datos)
+        }
+    );
+
+    if (!respuesta.ok) {
+        const contenido = await respuesta.text();
+
+        const error = new Error(contenido);
+
+        try {
+            error.codigo = JSON.parse(contenido).code;
+        } catch (_) {}
+
+        throw error;
+    }
+
+    return true;
+}
+
+async function apiTodos(ruta, orden = "id.asc") {
+    const filas = [];
+
+    const separador = ruta.includes("?") ? "&" : "?";
+
+    const rutaOrdenada = ruta.includes("order=")
+        ? ruta
+        : ruta + separador + "order=" + orden;
+
+    for (let offset = 0; ; offset += 500) {
+        const pagina = await apiGet(
+            rutaOrdenada +
+            "&limit=500&offset=" + offset
+        );
+
+        filas.push(...pagina);
+
+        if (pagina.length < 500) break;
+    }
+
+    return filas;
+}
+
+async function consultarEnLotes(
+    tabla,
+    campos,
+    columna,
+    ids,
+    tamano = 45
+) {
+    const unicos = [...new Set(ids.filter(
+        id => id !== null && id !== undefined
+    ))];
+
+    const rutas = [];
+
+    for (let i = 0; i < unicos.length; i += tamano) {
+        const grupo = unicos.slice(i, i + tamano);
+
+        rutas.push(
+            `${tabla}?select=${campos}` +
+            `&${columna}=in.(${grupo.join(",")})`
+        );
+    }
+
+    const filas = [];
+
+    for (let i = 0; i < rutas.length; i += 4) {
+        const respuestas = await Promise.all(
+            rutas.slice(i, i + 4)
+                .map(ruta => apiTodos(ruta))
+        );
+
+        respuestas.forEach(respuesta => {
+            filas.push(...respuesta);
+        });
+    }
+
+    return filas;
+}
+
+/* ==========================================================
+   ENLACES DE CABALLOS
+========================================================== */
+
+function urlCaballo(participante, deportivo) {
+    if (deportivo && deportivo.caballo_id) {
+        return "index.html?caballo=" +
+            encodeURIComponent(
+                deportivo.nombre_principal ||
+                participante.nombre_nomina ||
+                ""
+            );
+    }
+
+    if (!participante.caballo_deportivo_id) {
+        return null;
+    }
+
+    return "favoritos.html?caballo=" +
+        encodeURIComponent(
+            participante.caballo_deportivo_id
+        );
+}
+
+function enlaceCaballo(
+    participante,
+    deportivo,
+    clase = "caballo-nombre"
+) {
+    const nombre = escapar(
+        participante.nombre_nomina ||
+        deportivo?.nombre_principal ||
+        "-"
+    );
+
+    const url = urlCaballo(participante, deportivo);
+
+    if (!url) {
+        return `<span class="${clase}">${nombre}</span>`;
+    }
+
+    return `
+        <a href="${escapar(url)}" class="${clase}">
+            ${nombre}
+        </a>
+    `;
+}
+
+function nombreEnlaceEstadistica(caballo) {
+    const nombre = escapar(
+        caballo.nombre || "Sin nombre"
+    );
+
+    if (!caballo.deportivoId) return nombre;
+
+    return `
+        <a href="favoritos.html?caballo=${encodeURIComponent(
+            caballo.deportivoId
+        )}">
+            ${nombre}
+        </a>
+    `;
+}
+
+/* ==========================================================
+   TEMPORADAS Y ARCHIVO HISTÓRICO
+========================================================== */
+
+function anioTemporadaActual() {
+    return Number(
+        new Intl.DateTimeFormat("en", {
+            year: "numeric",
+            timeZone: "America/Montevideo"
+        }).format(new Date())
+    );
+}
+
+function agrupadasPorFecha(competencias) {
+    const grupos = new Map();
+
+    competencias.forEach(competencia => {
+        const fecha = competencia.fecha || "Sin fecha";
+
+        if (!grupos.has(fecha)) {
+            grupos.set(fecha, []);
+        }
+
+        grupos.get(fecha).push(competencia);
+    });
+
+    return [...grupos.entries()].sort(
+        (a,b) => b[0].localeCompare(a[0])
+    );
+}
+
+function renderGrupos(competencias, maxGrupos = Infinity) {
+    return agrupadasPorFecha(competencias)
+        .slice(0, maxGrupos)
+        .map(([fecha, carreras]) => `
+            <section class="grupo-fecha">
+                <h3>
+                    ▦ &nbsp;
+                    ${fecha === "Sin fecha"
+                        ? "Competencias sin fecha"
+                        : "Competencias del " +
+                            escapar(fechaLarga(fecha))}
+                </h3>
+
+                <div class="lista-competencias">
+                    ${carreras.map(tarjetaCompetencia).join("")}
+                </div>
+            </section>
+        `).join("");
+}
+
+function cabeceraPortada(titulo, descripcion) {
+    return `
+        <section class="portada-hero">
+            <div>
+                <h1>${escapar(titulo)}</h1>
+                <p>${escapar(descripcion)}</p>
+            </div>
+        </section>
+    `;
+}
+
+function accesoTemporada(
+    anio,
+    destacado = false,
+    proxima = false
+) {
+    return `
+        <a class="acceso-temporada ${destacado ? "destacado" : ""}"
+            href="favoritos.html?vista=temporada&anio=${anio}">
+
+            <div class="icono-acceso" aria-hidden="true">▣</div>
+
+            <h3>Temporada ${anio}</h3>
+
+            <p>
+                ${proxima
+                    ? "Próxima temporada · Se mostrarán las carreras cuando sean publicadas"
+                    : "Competencias, resultados y estadísticas deportivas"}
+            </p>
+
+            <span class="link-acceso">
+                ${proxima
+                    ? "Ver próxima temporada"
+                    : "Ver temporada"} →
+            </span>
+        </a>
+    `;
+}
+
+function pestanasTemporada(anio, vista) {
+    return `
+        <nav class="pestanas-temporada"
+            aria-label="Secciones de la temporada ${anio}">
+
+            <a class="pestana-temporada ${vista === "temporada" ? "activa" : ""}"
+                href="favoritos.html?vista=temporada&anio=${anio}">
+                ▦ &nbsp; Ver competencias
+            </a>
+
+            <a class="pestana-temporada ${vista === "estadisticas" ? "activa" : ""}"
+                href="favoritos.html?vista=estadisticas&anio=${anio}">
+                ▥ &nbsp; Estadísticas
+            </a>
+
+        </nav>
+    `;
+}
+
+function actualizarMenu(competencias) {
+    const actual = anioTemporadaActual();
+
+    const anios = [...new Set(
+        competencias
+            .filter(c => c.estado !== "borrador")
+            .map(c => Number(String(c.fecha || "").slice(0,4)))
+            .filter(a =>
+                Number.isInteger(a) &&
+                a >= 2000 &&
+                a < actual
+            )
+    )].sort((a,b) => b-a);
+
+    const temporada =
+        document.getElementById("enlaceTemporada");
+
+    temporada.href =
+        `favoritos.html?vista=temporada&anio=${actual}`;
+
+    temporada.innerHTML = `
+        <span class="icono-menu">♛</span>
+        Temporada ${actual}
+    `;
+
+    document.getElementById("menuArchivos").innerHTML =
+        anios.map(a => `
+            <a class="enlace-menu"
+                data-archivo="${a}"
+                href="favoritos.html?vista=temporada&anio=${a}">
+
+                <span class="icono-menu">▣</span>
+                Temporada ${a}
+            </a>
+        `).join("") ||
+        `
+            <div style="padding:10px 12px;color:#aeb8ca;font-size:12px">
+                Aún sin temporadas anteriores
+            </div>
+        `;
+
+    document.getElementById("menuProximaTemporada").innerHTML = `
+        <div class="etiqueta-menu">Próxima temporada</div>
+
+        <a class="enlace-menu"
+            data-proxima="${actual + 1}"
+            href="favoritos.html?vista=temporada&anio=${actual + 1}">
+
+            <span class="icono-menu">▣</span>
+            Temporada ${actual + 1}
+        </a>
+    `;
+
+    const params =
+        new URLSearchParams(window.location.search);
+
+    const vista = params.get("vista") || "inicio";
+    const anio = Number(params.get("anio") || actual);
+
+    document.querySelectorAll(".enlace-menu.activo")
+        .forEach(el => el.classList.remove("activo"));
+
+    let activo = null;
+
+    if (
+        vista === "inicio" &&
+        !params.has("raid") &&
+        !params.has("caballo")
+    ) {
+        activo = document.querySelector(
+            '[data-menu="inicio"]'
+        );
+    } else if (
+        vista === "temporada" ||
+        vista === "estadisticas"
+    ) {
+        if (Number.isInteger(anio)) {
+            activo = anio < actual
+                ? document.querySelector(`[data-archivo="${anio}"]`)
+                : anio > actual
+                    ? document.querySelector(`[data-proxima="${anio}"]`)
+                    : document.querySelector('[data-menu="temporada"]');
+        }
+    }
+
+    if (activo) activo.classList.add("activo");
+
+    document.querySelectorAll(".sidebar a").forEach(enlace => {
+        enlace.onclick = cerrarMenu;
+    });
+}
+
+/* ==========================================================
+   ICONOS DE ESTADÍSTICAS
+========================================================== */
+
+function iconoCopaEstadistica(posicion) {
+    if (posicion < 1 || posicion > 3) return "";
+
+    const nombres = {
+        1: "Primer puesto",
+        2: "Segundo puesto",
+        3: "Tercer puesto"
+    };
+
+    return `
+        <svg class="copa-puesto copa-puesto-${posicion}"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            role="img"
+            aria-label="${nombres[posicion]}">
+
+            <title>${nombres[posicion]}</title>
+
+            <path d="M8 21h8"/>
+            <path d="M12 17v4"/>
+            <path d="M7 4h10v7a5 5 0 0 1-10 0V4Z"/>
+            <path d="M7 7H4v2a4 4 0 0 0 4 4"/>
+            <path d="M17 7h3v2a4 4 0 0 1-4 4"/>
+
+        </svg>
+    `;
+}
+
+function iconoEstadistica(tipo) {
+    const rutas = {
+        ranking: `
+            <path d="M8 21h8"/>
+            <path d="M12 17v4"/>
+            <path d="M7 4h10v7a5 5 0 0 1-10 0V4Z"/>
+            <path d="M7 7H4v2a4 4 0 0 0 4 4"/>
+            <path d="M17 7h3v2a4 4 0 0 1-4 4"/>
+        `,
+        podios: `
+            <rect x="3" y="12" width="6" height="9" rx="1"/>
+            <rect x="9" y="5" width="6" height="16" rx="1"/>
+            <rect x="15" y="15" width="6" height="6" rx="1"/>
+        `,
+        resumen: `
+            <path d="M3 3v18h18"/>
+            <path d="M7 16v-5"/>
+            <path d="M12 16V6"/>
+            <path d="M17 16V9"/>
+        `
+    };
+
+    return `
+        <svg class="icono-estadistica"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            ${rutas[tipo] || ""}
+        </svg>
+    `;
+}
+
+/* ==========================================================
+   NAVEGACIÓN DE ESTADÍSTICAS
+========================================================== */
+
+function categoriaDistanciaEstadistica(competencia) {
+    const distancia =
+        numeroValido(competencia.distancia_km);
+
+    if (distancia === 60) return "cortas";
+
+    if (
+        distancia !== null &&
+        distancia >= 80 &&
+        distancia <= 115
+    ) {
+        return "largas";
+    }
+
+    return null;
+}
+
+function urlEstadisticas(anio, tipo, seccion) {
+    return `favoritos.html?vista=estadisticas` +
+        `&anio=${anio}&tipo=${tipo}&seccion=${seccion}`;
+}
+
+function pestanasDistanciaEstadistica(
+    anio,
+    tipo,
+    seccion
+) {
+    return `
+        <nav class="pestanas-distancia"
+            aria-label="Categorías de estadísticas">
+
+            <a class="pestana-distancia ${tipo === "largas" ? "activa" : ""}"
+                href="${urlEstadisticas(anio, "largas", seccion)}"
+                ${tipo === "largas" ? 'aria-current="page"' : ""}>
+
+                <strong>Pruebas largas</strong>
+            </a>
+
+            <a class="pestana-distancia ${tipo === "cortas" ? "activa" : ""}"
+                href="${urlEstadisticas(anio, "cortas", seccion)}"
+                ${tipo === "cortas" ? 'aria-current="page"' : ""}>
+
+                <strong>Pruebas cortas</strong>
+            </a>
+
+        </nav>
+    `;
+}
+
+function menuEstadisticas(anio, tipo, seccion) {
+    const opciones = [
+        {
+            id: "ranking",
+            titulo: "Ranking de caballos",
+            detalle: "Clasificación por puntos FEU"
+        },
+        {
+            id: "podios",
+            titulo: "Podios de la temporada",
+            detalle: "Resultados de cada competencia"
+        },
+        {
+            id: "resumen",
+            titulo: "Resumen de la temporada",
+            detalle: "Caballos destacados y mejores registros"
+        }
+    ];
+
+    return `
+        <nav class="menu-estadisticas"
+            aria-label="Estadísticas deportivas">
+
+            ${opciones.map(opcion => `
+                <a class="opcion-estadistica ${seccion === opcion.id ? "activa" : ""}"
+                    href="${urlEstadisticas(anio, tipo, opcion.id)}"
+                    ${seccion === opcion.id ? 'aria-current="page"' : ""}>
+
+                    ${iconoEstadistica(opcion.id)}
+
+                    <div>
+                        <strong>${opcion.titulo}</strong>
+                        <small>${opcion.detalle}</small>
+                    </div>
+
+                </a>
+            `).join("")}
+
+        </nav>
+    `;
+}
+
+/* ==========================================================
+   IDENTIFICACIÓN DE CABALLOS
+========================================================== */
+
+function claveCaballoEstadistica(participante) {
+    if (participante.caballo_deportivo_id) {
+        return "id:" + participante.caballo_deportivo_id;
+    }
+
+    const chip = String(participante.chip || "").trim();
+
+    if (chip) {
+        return "chip:" + chip;
+    }
+
+    return "participante:" + participante.id;
+}
+
+function crearEstadisticaCaballo(participante, deportivo) {
+    return {
+        nombre:
+            deportivo?.nombre_principal ||
+            participante.nombre_nomina ||
+            "Sin nombre",
+
+        deportivoId:
+            participante.caballo_deportivo_id || null,
+
+        primeros: 0,
+        segundos: 0,
+        terceros: 0,
+        top5: 0,
+        top10: 0,
+        nc: 0,
+        participaciones: 0,
+        clasificaciones: 0,
+        podios: 0,
+        puntos: 0,
+        puntajesRegistrados: 0,
+        puntajesPendientes: 0,
+        carreras: new Set()
+    };
+}
+
+/* ==========================================================
+   CARGA DE RESULTADOS DEFINITIVOS
+========================================================== */
+
+async function cargarDatosEstadisticas(oficiales) {
+    const participantes = await consultarEnLotes(
+        "participantes_competencia",
+        "id,competencia_id,caballo_deportivo_id,nombre_nomina,chip",
+        "competencia_id",
+        oficiales.map(c => c.id),
+        25
+    );
+
+    const idsDeportivos = [...new Set(
+        participantes
+            .map(p => p.caballo_deportivo_id)
+            .filter(Boolean)
+    )];
+
+    const [resultados, deportivos] = await Promise.all([
+        consultarEnLotes(
+            "resultados_competencia",
+            "id,participante_id,puesto,estado_resultado,puntaje_feu,promedio_kmh,premio_feu,premio_feu_ppm",
+            "participante_id",
+            participantes.map(p => p.id),
+            45
+        ),
+
+        consultarEnLotes(
+            "caballos_deportivos",
+            "id,caballo_id,nombre_principal",
+            "id",
+            idsDeportivos,
+            45
+        )
+    ]);
+
+    const mapaCompetencias = new Map(
+        oficiales.map(c => [String(c.id), c])
+    );
+
+    const mapaResultados = new Map(
+        resultados.map(r => [String(r.participante_id), r])
+    );
+
+    const mapaDeportivos = new Map(
+        deportivos.map(d => [String(d.id), d])
+    );
+
+    const caballos = new Map();
+    const actuaciones = [];
+    const duplicados = [];
+
+    let puntajesPendientes = 0;
+    let resultadosPendientes = 0;
+    let sinIdentificacion = 0;
+
+    participantes.forEach(p => {
+        const resultado = mapaResultados.get(String(p.id));
+
+        const competencia =
+            mapaCompetencias.get(String(p.competencia_id));
+
+        const deportivo =
+            mapaDeportivos.get(String(p.caballo_deportivo_id));
+
+        if (!competencia) return;
+
+        if (!resultado) {
+            resultadosPendientes++;
+            return;
+        }
+
+        const clave = claveCaballoEstadistica(p);
+
+        if (!p.caballo_deportivo_id) {
+            sinIdentificacion++;
+        }
+
+        if (!caballos.has(clave)) {
+            caballos.set(
+                clave,
+                crearEstadisticaCaballo(p, deportivo)
+            );
+        }
+
+        const caballo = caballos.get(clave);
+
+        const competenciaId = String(p.competencia_id);
+
+        if (caballo.carreras.has(competenciaId)) {
+            duplicados.push({
+                caballo: caballo.nombre,
+                competencia: competencia.nombre
+            });
+
+            return;
+        }
+
+        caballo.carreras.add(competenciaId);
+
+        const estado = estadoResultado(resultado);
+
+        const clasificado = esClasificado(resultado);
+        const nc = esNC(resultado);
+
+        const puesto = numeroValido(resultado.puesto);
+
+        const puntaje = numeroValido(resultado.puntaje_feu);
+
+        if (puntaje === null) {
+            puntajesPendientes++;
+            caballo.puntajesPendientes++;
+        } else {
+            caballo.puntos += Math.round(puntaje * 100);
+            caballo.puntajesRegistrados++;
+        }
+
+        if (
+            clasificado ||
+            nc ||
+            estado === "DQ" ||
+            estado === "DESCALIFICADO" ||
+            estado === "RETIRADO"
+        ) {
+            caballo.participaciones++;
+        }
+
+        if (nc) caballo.nc++;
+
+        if (clasificado) {
+            caballo.clasificaciones++;
+
+            if (puesto === 1) caballo.primeros++;
+            else if (puesto === 2) caballo.segundos++;
+            else if (puesto === 3) caballo.terceros++;
+            else if (puesto === 4 || puesto === 5) {
+                caballo.top5++;
+            } else if (
+                puesto >= 6 &&
+                puesto <= 10 &&
+                Number.isInteger(puesto)
+            ) {
+                caballo.top10++;
+            }
+
+            if (
+                puesto === 1 ||
+                puesto === 2 ||
+                puesto === 3
+            ) {
+                caballo.podios++;
+            }
+        }
+
+        actuaciones.push({
+            participante: p,
+            deportivo,
+            competencia,
+            resultado,
+            caballo
+        });
+    });
+
+    const listaCaballos = [...caballos.values()];
+
+    const ranking = listaCaballos
+        .filter(c => c.puntajesRegistrados > 0)
+        .sort((a,b) =>
+            b.puntos - a.puntos ||
+            a.nombre.localeCompare(b.nombre, "es")
+        );
+
+    ranking.forEach((caballo, indice) => {
+        caballo.posicion =
+            indice > 0 &&
+            caballo.puntos === ranking[indice - 1].puntos
+                ? ranking[indice - 1].posicion
+                : indice + 1;
+    });
+
+    return {
+        oficiales,
+        participantes,
+        resultados,
+        caballos: listaCaballos,
+        actuaciones,
+        ranking,
+        puntajesPendientes,
+        resultadosPendientes,
+        sinIdentificacion,
+        duplicados
+    };
+}
+
+/* ==========================================================
+   RANKING DE CABALLOS POR PUNTOS FEU
+========================================================== */
+
+function renderFilaRanking(caballo) {
+    return `
+        <tr>
+            <td>
+                ${caballo.posicion <= 3
+                    ? iconoCopaEstadistica(caballo.posicion)
+                    : `${caballo.posicion}º`}
+            </td>
+
+            <td>
+                ${nombreEnlaceEstadistica(caballo)}
+            </td>
+
+            <td>${caballo.primeros}</td>
+            <td>${caballo.segundos}</td>
+            <td>${caballo.terceros}</td>
+            <td>${caballo.top5}</td>
+            <td>${caballo.top10}</td>
+            <td>${caballo.nc}</td>
+
+            <td>
+                ${puntosFormateados(caballo.puntos)}
+                ${caballo.puntajesPendientes > 0 ? "*" : ""}
+            </td>
+        </tr>
+    `;
+}
+
+function actualizarTablaRanking() {
+    const cuerpo = document.getElementById("cuerpoRanking");
+
+    if (!cuerpo) return;
+
+    const buscador =
+        document.getElementById("buscarCaballoRanking");
+
+    const busqueda = normalizarTexto(buscador?.value);
+
+    let filas = rankingActual.filter(c =>
+        normalizarTexto(c.nombre).includes(busqueda)
+    );
+
+    if (!rankingExpandido && !busqueda) {
+        filas = filas.filter(c => c.posicion <= 10);
+    }
+
+    cuerpo.innerHTML = filas.length
+        ? filas.map(renderFilaRanking).join("")
+        : `
+            <tr>
+                <td colspan="9" style="text-align:center;padding:20px">
+                    No se encontraron caballos.
+                </td>
+            </tr>
+        `;
+
+    const contador =
+        document.getElementById("cantidadRanking");
+
+    if (contador) {
+        contador.textContent =
+            `${filas.length} de ${rankingActual.length} caballos`;
+    }
+
+    const boton =
+        document.getElementById("botonExpandirRanking");
+
+    if (boton) {
+        boton.textContent = rankingExpandido
+            ? "Mostrar Top 10"
+            : "Ver ranking completo";
+    }
+}
+
+function alternarRankingCompleto() {
+    rankingExpandido = !rankingExpandido;
+    actualizarTablaRanking();
+}
+
+function renderRankingCaballos(datos) {
+    rankingActual = datos.ranking;
+    rankingExpandido = false;
+
+    if (!rankingActual.length) {
+        return `
+            <div class="mensaje">
+                Todavía no hay puntajes FEU registrados
+                para esta categoría.
+            </div>
+        `;
+    }
+
+    const top10 = rankingActual.filter(
+        c => c.posicion <= 10
+    );
+
+    return `
+        <div class="cabecera-bloque">
+            <div>
+                <h2>Ranking de caballos</h2>
+                <p>
+                    Ordenado por puntaje acumulado
+                    de los resultados definitivos.
+                </p>
+            </div>
+        </div>
+
+        <section class="tarjeta">
+
+            <div class="acciones-estadisticas">
+
+                <input type="search"
+                    class="buscador-ranking"
+                    id="buscarCaballoRanking"
+                    placeholder="Buscar caballo..."
+                    aria-label="Buscar caballo en el ranking"
+                    oninput="actualizarTablaRanking()">
+
+                <button type="button"
+                    class="boton-secundario"
+                    id="botonExpandirRanking"
+                    onclick="alternarRankingCompleto()">
+
+                    Ver ranking completo
+                </button>
+
+            </div>
+
+            <div class="tabla-contenedor">
+                <table class="tabla-estadisticas">
+                    <thead>
+                        <tr>
+                            <th>Pos.</th>
+                            <th>Caballo</th>
+                            <th>1.º</th>
+                            <th>2.º</th>
+                            <th>3.º</th>
+                            <th>Top 5</th>
+                            <th>Top 10</th>
+                            <th>NC</th>
+                            <th>Puntos</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cuerpoRanking">
+                        ${top10.map(renderFilaRanking).join("")}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="nota-estadistica"
+                id="cantidadRanking">
+
+                ${top10.length} de ${rankingActual.length} caballos
+            </p>
+
+            <p class="nota-estadistica">
+                Top 5: puestos 4.º y 5.º.
+                Top 10: puestos 6.º al 10.º.
+                NC: no clasificado.
+                Los empates en puntos comparten posición.
+            </p>
+
+            <p class="nota-estadistica">
+                Ranking estadístico de Sangres del Uruguay
+                elaborado a partir de los puntajes FEU registrados.
+                No constituye una clasificación oficial
+                del Campeonato Nacional.
+                ${datos.puntajesPendientes
+                    ? "El asterisco indica puntajes pendientes."
+                    : ""}
+            </p>
+
+        </section>
+    `;
+}
+
+/* ==========================================================
+   PODIOS DE LA TEMPORADA
+========================================================== */
+
+function obtenerPodios(datos) {
+    const mapa = new Map();
+
+    datos.oficiales.forEach(c => {
+        mapa.set(String(c.id), {
+            competencia: c,
+            puestos: []
+        });
+    });
+
+    datos.actuaciones.forEach(actuacion => {
+        const resultado = actuacion.resultado;
+        const puesto = numeroValido(resultado.puesto);
+
+        if (
+            !esClasificado(resultado) ||
+            ![1,2,3].includes(puesto)
+        ) {
+            return;
+        }
+
+        const grupo = mapa.get(
+            String(actuacion.competencia.id)
+        );
+
+        if (grupo) grupo.puestos.push(actuacion);
+    });
+
+    return [...mapa.values()]
+        .sort((a,b) =>
+            String(a.competencia.fecha || "")
+                .localeCompare(String(b.competencia.fecha || "")) ||
+            numeroOrden(a.competencia.numero_raid) -
+                numeroOrden(b.competencia.numero_raid)
+        )
+        .map(grupo => {
+            grupo.puestos.sort((a,b) =>
+                Number(a.resultado.puesto) -
+                Number(b.resultado.puesto) ||
+                a.caballo.nombre.localeCompare(
+                    b.caballo.nombre, "es"
+                )
+            );
+
+            return grupo;
+        });
+}
+
+function generarTextoPodios(podios, anio, etiqueta) {
+    const lineas = [
+        "SANGRES DEL URUGUAY",
+        `PODIOS · TEMPORADA ${anio}`,
+        etiqueta.toUpperCase(),
+        ""
+    ];
+
+    const copas = {
+        1: "🥇",
+        2: "🥈",
+        3: "🥉"
+    };
+
+    podios.forEach(grupo => {
+        const c = grupo.competencia;
+
+        lineas.push(nombreCompetencia(c.nombre));
+
+        lineas.push([
+            fechaUY(c.fecha),
+            c.localidad || "",
+            c.distancia_km ? `${c.distancia_km} km` : ""
+        ].filter(Boolean).join(" · "));
+
+        if (!grupo.puestos.length) {
+            lineas.push("Sin puestos de podio registrados.");
+        }
+
+        grupo.puestos.forEach(item => {
+            const puesto = Number(item.resultado.puesto);
+
+            lineas.push(
+                `${copas[puesto]} ` +
+                `${item.participante.nombre_nomina || item.caballo.nombre}` +
+                ` — ${velocidadFormateada(item.resultado.promedio_kmh)}`
+            );
+        });
+
+        lineas.push("");
+    });
+
+    return lineas.join("\n");
+}
+
+async function copiarTexto(texto) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(texto);
+            return;
+        } catch (_) {}
+    }
+
+    const campo = document.createElement("textarea");
+
+    campo.value = texto;
+    campo.style.position = "fixed";
+    campo.style.left = "-9999px";
+
+    document.body.appendChild(campo);
+
+    campo.select();
+
+    let copiado = false;
+
+    try {
+        copiado = document.execCommand("copy");
+    } finally {
+        campo.remove();
+    }
+
+    if (!copiado) {
+        throw new Error("No se pudo copiar el texto");
+    }
+}
+
+async function copiarResumenPodios() {
+    const boton = document.getElementById("copiarPodios");
+
+    try {
+        await copiarTexto(textoPodiosActual);
+
+        if (boton) {
+            boton.textContent = "✓ Resumen copiado";
+
+            setTimeout(() => {
+                boton.textContent = "Copiar resumen de podios";
+            }, 2200);
+        }
+    } catch (error) {
+        alert(
+            "No se pudo copiar automáticamente. " +
+            "El navegador no permitió acceder al portapapeles."
+        );
+    }
+}
+
+function renderPodiosTemporada(datos, anio, etiqueta) {
+    const podios = obtenerPodios(datos);
+
+    textoPodiosActual =
+        generarTextoPodios(podios, anio, etiqueta);
+
+    return `
+        <div class="cabecera-bloque">
+            <div>
+                <h2>Podios de la temporada</h2>
+                <p>
+                    ${podios.length} competencias
+                    en orden cronológico.
+                </p>
+            </div>
+
+            <button type="button"
+                class="boton-secundario boton-principal"
+                id="copiarPodios"
+                onclick="copiarResumenPodios()">
+
+                Copiar resumen de podios
+            </button>
+        </div>
+
+        <div class="lista-podios">
+
+            ${podios.map(grupo => {
+                const c = grupo.competencia;
+
+                return `
+                    <article class="podio-competencia">
+
+                        <div class="podio-cabecera">
+
+                            <div class="podio-fecha">
+                                ${escapar(fechaUY(c.fecha))}
+                            </div>
+
+                            <h3>
+                                <a href="favoritos.html?raid=${encodeURIComponent(c.id)}">
+                                    ${escapar(nombreCompetencia(c.nombre))}
+                                </a>
+                            </h3>
+
+                            <div class="meta">
+                                ${escapar([
+                                    c.localidad,
+                                    c.distancia_km
+                                        ? `${c.distancia_km} km`
+                                        : ""
+                                ].filter(Boolean).join(" · "))}
+                            </div>
+
+                        </div>
+
+                        <div class="podio-cuerpo">
+
+                            ${grupo.puestos.length
+                                ? grupo.puestos.map(item => `
+                                    <div class="podio-fila">
+
+                                        ${iconoCopaEstadistica(
+                                            Number(item.resultado.puesto)
+                                        )}
+
+                                        <div class="podio-nombre">
+                                            ${enlaceCaballo(
+                                                item.participante,
+                                                item.deportivo,
+                                                "podio-nombre"
+                                            )}
+                                        </div>
+
+                                        <div class="podio-velocidad">
+                                            ${velocidadFormateada(
+                                                item.resultado.promedio_kmh
+                                            )}
+                                        </div>
+
+                                    </div>
+                                `).join("")
+                                : `
+                                    <div class="mensaje">
+                                        Sin puestos de podio registrados.
+                                    </div>
+                                `
+                            }
+
+                        </div>
+
+                    </article>
+                `;
+            }).join("")}
+
+        </div>
+
+        <p class="nota-estadistica">
+            Se respetan los puestos y empates registrados
+            en los resultados definitivos.
+            No se asignan posiciones faltantes.
+        </p>
+    `;
+}
+
+/* ==========================================================
+   RESUMEN DE LA TEMPORADA
+========================================================== */
+
+function obtenerLideres(caballos, campo) {
+    const maximo = Math.max(
+        0,
+        ...caballos.map(c => c[campo] || 0)
+    );
+
+    if (!maximo) return [];
+
+    return caballos
+        .filter(c => c[campo] === maximo)
+        .sort((a,b) =>
+            a.nombre.localeCompare(b.nombre, "es")
+        );
+}
+
+function tarjetaLider(
+    titulo,
+    caballos,
+    campo,
+    singular,
+    plural
+) {
+    const lideres = obtenerLideres(caballos, campo);
+
+    const cantidad = lideres.length
+        ? lideres[0][campo]
+        : 0;
+
+    return `
+        <article class="estadistica-caballo">
+
+            <span class="tipo">${escapar(titulo)}</span>
+
+            <div class="nombre">
+                ${lideres.length
+                    ? lideres.map(nombreEnlaceEstadistica).join("<br>")
+                    : "Sin datos registrados"}
+            </div>
+
+            <strong class="cantidad">
+                ${lideres.length ? cantidad : "—"}
+            </strong>
+
+            <span class="detalle">
+                ${cantidad === 1 ? singular : plural}
+                ${lideres.length > 1 ? " · Liderazgo compartido" : ""}
+            </span>
+
+        </article>
+    `;
+}
+
+function renderPodioRanking(datos) {
+    const primeros = datos.ranking.filter(
+        c => c.posicion <= 3
+    );
+
+    if (!primeros.length) {
+        return `
+            <div class="mensaje">
+                Todavía no hay puntajes para mostrar el podio.
+            </div>
+        `;
+    }
+
+    return `
+        <div class="podio-ranking">
+
+            ${primeros.map(c => `
+                <article class="podio-ranking-item ${
+                    c.posicion === 2
+                        ? "plata"
+                        : c.posicion === 3
+                            ? "bronce"
+                            : ""
+                }">
+
+                    ${iconoCopaEstadistica(c.posicion)}
+
+                    <div class="nombre">
+                        ${nombreEnlaceEstadistica(c)}
+                    </div>
+
+                    <strong class="puntos">
+                        ${puntosFormateados(c.puntos)}
+                    </strong>
+
+                </article>
+            `).join("")}
+
+        </div>
+    `;
+}
+
+function detalleRegistro(item) {
+    const c = item.competencia;
+
+    return `
+        <div class="nombre">
+            ${nombreEnlaceEstadistica(item.caballo)}
+        </div>
+
+        <div class="detalle">
+
+            <a href="favoritos.html?raid=${encodeURIComponent(c.id)}">
+                ${escapar(nombreCompetencia(c.nombre))}
+            </a>
+
+            <br>
+
+            ${escapar(c.localidad || "")}
+
+            ${c.localidad ? "<br>" : ""}
+
+            ${escapar(fechaUY(c.fecha))}
+
+        </div>
+    `;
+}
+
+/* ==========================================================
+   COMPETENCIAS MÁS RÁPIDAS
+========================================================== */
+
+function renderMejoresVelocidades(datos) {
+    const distancias = [...new Set(
+        datos.oficiales
+            .map(c => numeroValido(c.distancia_km))
+            .filter(d => d !== null)
+    )].sort((a,b) => a-b);
+
+    if (!distancias.length) {
+        return `<div class="mensaje">Sin datos registrados.</div>`;
+    }
+
+    return `
+        <div class="registros-distancia">
+
+            ${distancias.map(distancia => {
+
+                const candidatos = datos.actuaciones.filter(item => {
+                    const velocidad =
+                        numeroValido(item.resultado.promedio_kmh);
+
+                    return (
+                        numeroValido(item.competencia.distancia_km) === distancia &&
+                        esClasificado(item.resultado) &&
+                        Number(item.resultado.puesto) === 1 &&
+                        velocidad !== null &&
+                        velocidad > 0
+                    );
+                });
+
+                if (!candidatos.length) {
+                    return `
+                        <article class="registro-deportivo">
+
+                            <span class="distancia">
+                                ${distancia} KM
+                            </span>
+
+                            <strong class="valor">—</strong>
+
+                            <div class="detalle">
+                                Sin promedio ganador registrado.
+                            </div>
+
+                        </article>
+                    `;
+                }
+
+                const maxima = Math.max(
+                    ...candidatos.map(item =>
+                        numeroValido(item.resultado.promedio_kmh)
+                    )
+                );
+
+                const mejores = candidatos.filter(item =>
+                    numeroValido(item.resultado.promedio_kmh) === maxima
+                );
+
+                return `
+                    <article class="registro-deportivo">
+
+                        <span class="distancia">
+                            ${distancia} KM
+                        </span>
+
+                        <strong class="valor">
+                            ${formatoDecimal.format(maxima)}
+                            <small style="font-size:13px">km/h</small>
+                        </strong>
+
+                        ${mejores.map((item, indice) => `
+                            <div class="${indice ? "registro-empatado" : ""}">
+                                ${detalleRegistro(item)}
+                            </div>
+                        `).join("")}
+
+                    </article>
+                `;
+            }).join("")}
+
+        </div>
+    `;
+}
+
+/* ==========================================================
+   MENOR FRECUENCIA CARDÍACA
+========================================================== */
+
+function renderMenorFrecuencia(datos) {
+    const candidatos = datos.actuaciones.filter(item => {
+        const frecuencia =
+            numeroValido(item.resultado.premio_feu_ppm);
+
+        return (
+            item.resultado.premio_feu === true &&
+            frecuencia !== null &&
+            frecuencia > 0 &&
+            Number.isInteger(frecuencia)
+        );
+    });
+
+    if (!candidatos.length) {
+        return `
+            <div class="mensaje">
+                No hay frecuencias cardíacas del Premio FEU
+                registradas en esta categoría.
+            </div>
+        `;
+    }
+
+    const minima = Math.min(
+        ...candidatos.map(item =>
+            Number(item.resultado.premio_feu_ppm)
+        )
+    );
+
+    const mejores = candidatos.filter(item =>
+        Number(item.resultado.premio_feu_ppm) === minima
+    );
+
+    return `
+        <div class="registros-distancia">
+
+            ${mejores.map(item => `
+                <article class="registro-deportivo">
+
+                    <span class="distancia">
+                        PREMIO FEU
+                    </span>
+
+                    <strong class="valor">
+                        ${minima}
+                        <small style="font-size:13px">lpm</small>
+                    </strong>
+
+                    ${detalleRegistro(item)}
+
+                    <div class="detalle">
+
+                        ${escapar(item.competencia.distancia_km)} km
+
+                        <br>
+
+                        ${velocidadFormateada(
+                            item.resultado.promedio_kmh
+                        )}
+
+                    </div>
+
+                </article>
+            `).join("")}
+
+        </div>
+
+        <p class="nota-estadistica">
+            Menor frecuencia entre las ${candidatos.length}
+            actuaciones con registros válidos del Premio FEU.
+            No representa una comparación clínica
+            de recuperación cardíaca entre todos los participantes.
+        </p>
+    `;
+}
 
 /* ==========================================================
    PADRILLOS DESTACADOS DE LA TEMPORADA
 ========================================================== */
-
-let padrillosTemporada = null;
 
 async function cargarPadrillosTemporada(datos) {
 
@@ -423,6 +3579,8 @@ async function iniciarPadrillosTemporada(datos) {
 
     if (!destino) return;
 
+    padrillosTemporada = null;
+
     try {
 
         const calculo = await cargarPadrillosTemporada(
@@ -458,9 +3616,13 @@ async function iniciarPadrillosTemporada(datos) {
 
         }
 
-        avisos.textContent = mensajes.join(" ");
+        if (avisos) {
 
-        avisos.hidden = !mensajes.length;
+            avisos.textContent = mensajes.join(" ");
+
+            avisos.hidden = !mensajes.length;
+
+        }
 
         mostrarPodioPadrillos("victorias");
 
@@ -487,7 +3649,7 @@ async function iniciarPadrillosTemporada(datos) {
 }
 
 /* ==========================================================
-   DISEÑO DE LA SECCIÓN
+   DISEÑO DE LA SECCIÓN DE PADRILLOS
 ========================================================== */
 
 function renderSeccionPadrillos() {
@@ -556,28 +3718,2181 @@ function renderSeccionPadrillos() {
 }
 
 /* ==========================================================
-   INTEGRACIÓN CON EL RESUMEN EXISTENTE
+   RESUMEN COMPLETO DE LA TEMPORADA
 ========================================================== */
 
-const renderMenorFrecuenciaOriginal =
-    renderMenorFrecuencia;
+function renderResumenTemporada(datos) {
+    const totalClasificaciones = datos.caballos.reduce(
+        (suma,c) => suma + c.clasificaciones,
+        0
+    );
 
-renderMenorFrecuencia = function(datos) {
+    return `
+        <div class="cabecera-bloque">
+            <div>
+                <h2>Resumen de la temporada</h2>
+                <p>
+                    Caballos destacados y mejores registros deportivos.
+                </p>
+            </div>
+        </div>
 
-    const contenidoOriginal =
-        renderMenorFrecuenciaOriginal(datos);
+        <div class="resumen-estadisticas">
 
-    padrillosTemporada = null;
+            <div class="dato-estadistica">
+                <strong>${formatoEntero.format(datos.oficiales.length)}</strong>
+                <span>Competencias definitivas</span>
+            </div>
 
-    queueMicrotask(() => {
+            <div class="dato-estadistica">
+                <strong>${formatoEntero.format(datos.caballos.length)}</strong>
+                <span>Caballos identificados estadísticamente</span>
+            </div>
 
-        iniciarPadrillosTemporada(datos);
+            <div class="dato-estadistica">
+                <strong>${formatoEntero.format(totalClasificaciones)}</strong>
+                <span>Clasificaciones</span>
+            </div>
+
+        </div>
+
+        <div class="cabecera-bloque">
+            <div>
+                <h2>Podio de caballos</h2>
+                <p>Ranking estadístico por puntos FEU.</p>
+            </div>
+        </div>
+
+        ${renderPodioRanking(datos)}
+
+        <div class="cabecera-bloque">
+            <div>
+                <h2>Caballos destacados</h2>
+            </div>
+        </div>
+
+        <div class="estadisticas-destacadas">
+
+            ${tarjetaLider(
+                "Más participaciones",
+                datos.caballos,
+                "participaciones",
+                "participación",
+                "participaciones"
+            )}
+
+            ${tarjetaLider(
+                "Más victorias",
+                datos.caballos,
+                "primeros",
+                "victoria",
+                "victorias"
+            )}
+
+            ${tarjetaLider(
+                "Más podios",
+                datos.caballos,
+                "podios",
+                "podio",
+                "podios"
+            )}
+
+            ${tarjetaLider(
+                "Más clasificaciones",
+                datos.caballos,
+                "clasificaciones",
+                "clasificación",
+                "clasificaciones"
+            )}
+
+        </div>
+
+        <div class="cabecera-bloque">
+            <div>
+                <h2>Competencias más rápidas</h2>
+                <p>Mejor promedio ganador por distancia.</p>
+            </div>
+        </div>
+
+        ${renderMejoresVelocidades(datos)}
+
+        <div class="cabecera-bloque">
+            <div>
+                <h2>Menor frecuencia cardíaca registrada</h2>
+                <p>Registros correspondientes al Premio FEU.</p>
+            </div>
+        </div>
+
+        ${renderMenorFrecuencia(datos)}
+
+        ${renderSeccionPadrillos()}
+
+        <p class="nota-estadistica">
+            Las estadísticas se calculan únicamente
+            con resultados definitivos de esta categoría.
+            Se muestran todos los líderes cuando existe empate.
+        </p>
+    `;
+}
+
+/* ==========================================================
+   PÁGINA PRINCIPAL DE ESTADÍSTICAS
+========================================================== */
+
+async function mostrarEstadisticasTemporada(
+    anio,
+    competencias
+) {
+    const parametros =
+        new URLSearchParams(window.location.search);
+
+    const tipo = parametros.get("tipo") === "cortas"
+        ? "cortas"
+        : "largas";
+
+    const seccionesValidas = [
+        "ranking",
+        "podios",
+        "resumen"
+    ];
+
+    const solicitada = parametros.get("seccion");
+
+    const seccion = seccionesValidas.includes(solicitada)
+        ? solicitada
+        : "ranking";
+
+    const etiqueta = tipo === "cortas"
+        ? "Pruebas cortas"
+        : "Pruebas largas";
+
+    const oficiales = competencias.filter(c =>
+        c.estado === "resultado_definitivo" &&
+        categoriaDistanciaEstadistica(c) === tipo
+    );
+
+    const base =
+        cabeceraPortada(
+            `Estadísticas ${anio}`,
+            "Estadísticas deportivas de la temporada"
+        ) +
+        pestanasTemporada(anio, "estadisticas") +
+        pestanasDistanciaEstadistica(anio, tipo, seccion) +
+        menuEstadisticas(anio, tipo, seccion) +
+        `
+            <div class="cabecera-bloque">
+                <div>
+                    <h2>${etiqueta}</h2>
+                    <p>
+                        Temporada ${anio} ·
+                        ${oficiales.length} competencias definitivas
+                    </p>
+                </div>
+            </div>
+        `;
+
+    if (!oficiales.length) {
+        app.innerHTML = base + `
+            <div class="mensaje">
+                Todavía no hay resultados definitivos
+                para ${etiqueta.toLowerCase()}
+                en esta temporada.
+            </div>
+        `;
+
+        return;
+    }
+
+    app.innerHTML = base + `
+        <div class="mensaje">
+            Calculando las estadísticas de la temporada...
+        </div>
+    `;
+
+    try {
+        const datos =
+            await cargarDatosEstadisticas(oficiales);
+
+        let avisos = "";
+
+        if (datos.puntajesPendientes > 0) {
+            avisos += `
+                <div class="mensaje mensaje-aviso">
+                    Hay ${datos.puntajesPendientes}
+                    resultados con puntajes FEU pendientes.
+                    El ranking por puntos es parcial.
+                </div>
+            `;
+        }
+
+        if (datos.resultadosPendientes > 0) {
+            avisos += `
+                <div class="mensaje mensaje-aviso">
+                    Hay ${datos.resultadosPendientes}
+                    participantes sin resultado registrado
+                    en competencias definitivas.
+                </div>
+            `;
+        }
+
+        if (datos.sinIdentificacion > 0) {
+            avisos += `
+                <div class="mensaje mensaje-aviso">
+                    Hay ${datos.sinIdentificacion}
+                    actuaciones sin vínculo a una ficha deportiva.
+                    La agrupación de algunos caballos
+                    puede estar incompleta.
+                </div>
+            `;
+        }
+
+        if (datos.duplicados.length > 0) {
+            avisos += `
+                <div class="mensaje mensaje-aviso">
+                    Se detectaron actuaciones duplicadas
+                    de un mismo caballo en una competencia.
+                    Las estadísticas requieren revisión.
+                </div>
+            `;
+
+            console.warn(
+                "Actuaciones duplicadas:",
+                datos.duplicados
+            );
+        }
+
+        let contenido = "";
+
+        if (seccion === "podios") {
+
+            contenido = renderPodiosTemporada(
+                datos,
+                anio,
+                etiqueta
+            );
+
+        } else if (seccion === "resumen") {
+
+            contenido = renderResumenTemporada(datos);
+
+        } else {
+
+            contenido = renderRankingCaballos(datos);
+
+        }
+
+        app.innerHTML = base + avisos + contenido;
+
+        if (seccion === "resumen") {
+
+            await iniciarPadrillosTemporada(datos);
+
+        }
+
+    } catch (error) {
+        console.error(
+            "Error al cargar estadísticas:",
+            error
+        );
+
+        app.innerHTML = base + `
+            <div class="mensaje mensaje-error">
+                No se pudieron cargar las estadísticas.
+                Las competencias siguen disponibles
+                en «Ver competencias».
+            </div>
+        `;
+    }
+}
+    
+/* ==========================================================
+   INICIO Y TEMPORADAS
+========================================================== */
+
+async function mostrarInicio() {
+
+    app.innerHTML = `
+        <div class="mensaje">
+            Cargando competencias...
+        </div>
+    `;
+
+    try {
+
+        const competencias = await apiTodos(
+            "competencias?select=*&order=fecha.desc,id.desc"
+        );
+
+        actualizarMenu(competencias);
+
+        const visibles = competencias.filter(
+            c => c.estado !== "borrador"
+        );
+
+        const actual = anioTemporadaActual();
+
+        const params =
+            new URLSearchParams(window.location.search);
+
+        const vista = params.get("vista") || "inicio";
+
+        const anioSolicitado =
+            Number(params.get("anio") || actual);
+
+        const anio =
+            Number.isInteger(anioSolicitado) &&
+            anioSolicitado >= 2000 &&
+            anioSolicitado <= 2100
+                ? anioSolicitado
+                : actual;
+
+        const delAnio = visibles.filter(c =>
+            String(c.fecha || "").startsWith(String(anio))
+        );
+
+        const anteriores = [...new Set(
+            visibles.map(c =>
+                Number(String(c.fecha || "").slice(0,4))
+            )
+        )].filter(a =>
+            Number.isInteger(a) &&
+            a >= 2000 &&
+            a < actual
+        ).sort((a,b) => b-a);
+
+        if (vista === "temporada") {
+
+            app.innerHTML =
+                cabeceraPortada(
+                    `Temporada ${anio}`,
+                    "Competencias, resultados y estadísticas deportivas"
+                ) +
+                pestanasTemporada(anio, "temporada") +
+                `
+                    <div class="cabecera-bloque">
+                        <div>
+                            <h2>Competencias de ${anio}</h2>
+                            <p>
+                                ${delAnio.length} competencias registradas
+                            </p>
+                        </div>
+                    </div>
+                ` +
+                (
+                    delAnio.length
+                        ? renderGrupos(delAnio)
+                        : `
+                            <div class="mensaje">
+                                Todavía no hay competencias
+                                publicadas para esta temporada.
+                            </div>
+                        `
+                );
+
+            return;
+        }
+
+        if (vista === "estadisticas") {
+
+            await mostrarEstadisticasTemporada(
+                anio,
+                delAnio
+            );
+
+            return;
+        }
+
+        const abiertas = visibles.filter(c =>
+            c.estado === "votacion_abierta" &&
+            (
+                !c.fecha ||
+                new Date() < new Date(
+                    c.fecha + "T09:00:00-03:00"
+                )
+            )
+        );
+
+        const idsAbiertas = new Set(
+            abiertas.map(c => String(c.id))
+        );
+
+        const recientes = visibles.filter(c =>
+            !idsAbiertas.has(String(c.id))
+        );
+
+        app.innerHTML =
+            cabeceraPortada(
+                "FAVORITOS",
+                "Sangres del Uruguay · Competencias de Raid"
+            ) +
+            `
+                <div class="cabecera-bloque">
+                    <div>
+                        <h2>Competencias con votación abierta</h2>
+                        <p>
+                            Elegí un Raid para consultar
+                            su nómina y votar.
+                        </p>
+                    </div>
+                </div>
+
+                ${abiertas.length
+                    ? renderGrupos(abiertas)
+                    : `
+                        <div class="mensaje">
+                            En este momento no hay votaciones abiertas.
+                        </div>
+                    `
+                }
+
+                ${recientes.length
+                    ? `
+                        <div class="cabecera-bloque">
+                            <div>
+                                <h2>Últimas competencias</h2>
+                                <p>
+                                    Consultá las carreras más recientes
+                                    y sus resultados.
+                                </p>
+                            </div>
+                        </div>
+
+                        ${renderGrupos(recientes, 1)}
+                    `
+                    : ""
+                }
+
+                <div class="accesos-temporada">
+
+                    ${accesoTemporada(actual, true)}
+
+                    ${accesoTemporada(actual + 1, false, true)}
+
+                </div>
+
+                ${anteriores.length
+                    ? `
+                        <div class="cabecera-bloque">
+                            <div>
+                                <h2>Archivo histórico</h2>
+                            </div>
+                        </div>
+
+                        <div class="accesos-temporada">
+
+                            ${anteriores.map(a =>
+                                accesoTemporada(a)
+                            ).join("")}
+
+                        </div>
+                    `
+                    : ""
+                }
+            `;
+
+    } catch (error) {
+
+        console.error(error);
+
+        app.innerHTML = `
+            <div class="mensaje mensaje-error">
+                No se pudieron cargar las competencias.
+            </div>
+        `;
+
+    }
+
+}
+
+/* ==========================================================
+   TARJETAS DE COMPETENCIAS
+========================================================== */
+
+function tarjetaCompetencia(competencia) {
+
+    let estado = competencia.estado;
+
+    if (
+        estado === "votacion_abierta" &&
+        competencia.fecha &&
+        new Date() >= new Date(
+            competencia.fecha + "T09:00:00-03:00"
+        )
+    ) {
+
+        estado = "votacion_cerrada";
+
+    }
+
+    const esAbierta =
+        estado === "votacion_abierta";
+
+    return `
+        <a class="competencia"
+            href="favoritos.html?raid=${encodeURIComponent(
+                competencia.id
+            )}">
+
+            <h3>
+                ${escapar(
+                    nombreCompetencia(competencia.nombre)
+                )}
+            </h3>
+
+            <div class="meta">
+
+                ${competencia.edicion
+                    ? escapar(competencia.edicion) + "<br>"
+                    : ""}
+
+                ${competencia.localidad
+                    ? escapar(competencia.localidad) + "<br>"
+                    : ""}
+
+                ${competencia.distancia_km
+                    ? escapar(competencia.distancia_km) + " km"
+                    : "-"}
+
+            </div>
+
+            <span class="estado ${claseEstado(estado)}">
+
+                ${escapar(nombreEstado(estado))}
+
+            </span>
+
+            <span class="accion-tarjeta">
+
+                ${esAbierta
+                    ? "Ver competencia y votar"
+                    : "Ver competencia"} →
+
+            </span>
+
+        </a>
+    `;
+
+}
+
+/* ==========================================================
+   COMPETENCIA INDIVIDUAL
+========================================================== */
+
+async function mostrarRaid(competenciaId) {
+
+    detenerContador();
+
+    app.innerHTML = `
+        <div class="mensaje">
+            Cargando Raid...
+        </div>
+    `;
+
+    try {
+
+        const competencias = await apiGet(
+            "competencias?select=*&id=eq." +
+            encodeURIComponent(competenciaId) +
+            "&limit=1"
+        );
+
+        const competencia = competencias[0];
+
+        if (
+            !competencia ||
+            competencia.estado === "borrador"
+        ) {
+
+            app.innerHTML = `
+                <div class="mensaje">
+                    Raid no encontrado.
+                </div>
+            `;
+
+            return;
+
+        }
+
+        const cierreVotacion = new Date(
+            competencia.fecha + "T09:00:00-03:00"
+        );
+
+        if (
+            new Date() >= cierreVotacion &&
+            competencia.estado === "votacion_abierta"
+        ) {
+
+            competencia.estado = "votacion_cerrada";
+
+        }
+
+        const participantes = await apiTodos(
+            "participantes_competencia?select=*" +
+            "&competencia_id=eq." +
+            encodeURIComponent(competenciaId)
+        );
+
+        participantes.sort((a,b) =>
+
+            numeroOrden(a.numero_marcacion) -
+            numeroOrden(b.numero_marcacion) ||
+
+            String(a.nombre_nomina || "").localeCompare(
+                String(b.nombre_nomina || ""),
+                "es"
+            )
+
+        );
+
+        const idsDeportivos = [...new Set(
+            participantes
+                .map(p => p.caballo_deportivo_id)
+                .filter(Boolean)
+        )];
+
+        const [
+            deportivos,
+            resultadosRaid,
+            votos
+        ] = await Promise.all([
+
+            consultarEnLotes(
+                "caballos_deportivos",
+                "*",
+                "id",
+                idsDeportivos
+            ),
+
+            consultarEnLotes(
+                "resultados_competencia",
+                "*",
+                "participante_id",
+                participantes.map(p => p.id)
+            ),
+
+            apiTodos(
+                "votos_favoritos?select=participante_id" +
+                "&competencia_id=eq." +
+                encodeURIComponent(competenciaId)
+            )
+
+        ]);
+
+        const mapaDeportivos = new Map(
+            deportivos.map(d => [
+                String(d.id),
+                d
+            ])
+        );
+
+        const mapaResultadosRaid = new Map(
+            resultadosRaid.map(r => [
+                String(r.participante_id),
+                r
+            ])
+        );
+
+        const yaVoto = Boolean(
+            votoLocal(competenciaId)
+        );
+
+        const conteos = new Map(
+            participantes.map(p => [
+                String(p.id),
+                0
+            ])
+        );
+
+        votos.forEach(voto => {
+
+            const id =
+                String(voto.participante_id);
+
+            conteos.set(
+                id,
+                (conteos.get(id) || 0) + 1
+            );
+
+        });
+
+        const totalVotos = votos.length;
+
+        const mostrarPorcentajes =
+            totalVotos > 0 ||
+            yaVoto ||
+            competencia.estado !== "votacion_abierta";
+
+        const ranking = participantes.map(participante => {
+
+            const cantidad =
+                conteos.get(
+                    String(participante.id)
+                ) || 0;
+
+            return {
+
+                participante,
+
+                votos: cantidad,
+
+                porcentaje: porcentaje(
+                    cantidad,
+                    totalVotos
+                )
+
+            };
+
+        }).sort((a,b) =>
+
+            b.votos - a.votos ||
+
+            numeroOrden(a.participante.numero_marcacion) -
+            numeroOrden(b.participante.numero_marcacion) ||
+
+            String(a.participante.nombre_nomina || "")
+                .localeCompare(
+                    String(b.participante.nombre_nomina || ""),
+                    "es"
+                )
+
+        );
+
+        const top4 = ranking.slice(0,4);
+
+        const anio = Number(
+            String(competencia.fecha || "").slice(0,4)
+        );
+
+        app.innerHTML = `
+
+            ${anio >= 2000 && anio <= 2100
+                ? `
+                    <div class="pestanas-temporada">
+
+                        <a class="pestana-temporada"
+                            href="favoritos.html?vista=temporada&anio=${anio}">
+
+                            ← Temporada ${anio}
+
+                        </a>
+
+                    </div>
+                `
+                : ""
+            }
+
+            <section class="tarjeta cabecera-raid">
+
+                <h2>
+
+                    ${escapar(
+                        nombreCompetencia(competencia.nombre)
+                    )}
+
+                </h2>
+
+                <div class="meta">
+
+                    ${competencia.edicion
+                        ? escapar(competencia.edicion) + "<br>"
+                        : ""}
+
+                    ${escapar(fechaUY(competencia.fecha))}
+
+                    ·
+
+                    ${competencia.distancia_km
+                        ? escapar(competencia.distancia_km) + " km"
+                        : "-"}
+
+                    ${competencia.localidad
+                        ? "<br>" + escapar(competencia.localidad)
+                        : ""}
+
+                </div>
+
+                <span class="estado ${claseEstado(
+                    competencia.estado
+                )}">
+
+                    ${escapar(
+                        nombreEstado(competencia.estado)
+                    )}
+
+                </span>
+
+                ${competencia.estado === "votacion_abierta"
+                    ? `
+                        <div id="contadorCierreVotacion"
+                            style="
+                                margin-top:14px;
+                                font-weight:800;
+                                color:#173b72;
+                                font-size:17px
+                            ">
+
+                            ⏳ Cierre de votación a las 09:00
+
+                        </div>
+                    `
+                    : ""
+                }
+
+            </section>
+
+            ${resultadosRaid.length
+                ? renderResultadosRaid(
+                    participantes,
+                    mapaResultadosRaid,
+                    mapaDeportivos
+                )
+                : ""
+            }
+
+            ${mostrarPorcentajes && participantes.length
+                ? renderTop4(
+                    top4,
+                    mapaDeportivos
+                )
+                : ""
+            }
+
+            ${yaVoto
+                ? `
+                    <div class="mensaje mensaje-exito">
+
+                        Tu voto ya fue registrado para este Raid.
+
+                    </div>
+                `
+                : ""
+            }
+
+            ${competencia.estado === "votacion_abierta" && !yaVoto
+                ? `
+                    <div class="mensaje">
+
+                        Elegí tu favorito.
+                        Podés votar una sola vez en este Raid.
+
+                    </div>
+                `
+                : ""
+            }
+
+            <div class="tarjeta">
+
+                <h3>Nómina</h3>
+
+                ${participantes.length
+                    ? `
+                        <div class="nomina">
+
+                            ${participantes.map(participante =>
+                                renderParticipante(
+
+                                    participante,
+
+                                    mapaDeportivos.get(
+                                        String(
+                                            participante.caballo_deportivo_id
+                                        )
+                                    ),
+
+                                    competencia,
+
+                                    yaVoto,
+
+                                    mostrarPorcentajes,
+
+                                    conteos,
+
+                                    totalVotos
+
+                                )
+                            ).join("")}
+
+                        </div>
+                    `
+                    : `
+                        <div class="mensaje">
+
+                            Todavía no hay participantes cargados.
+
+                        </div>
+                    `
+                }
+
+            </div>
+
+        `;
+
+        document.querySelectorAll("[data-votar]")
+            .forEach(boton => {
+
+                boton.onclick = () => registrarVoto(
+                    competencia.id,
+                    Number(boton.dataset.votar)
+                );
+
+            });
+
+        const contador = document.getElementById(
+            "contadorCierreVotacion"
+        );
+
+        if (
+            contador &&
+            competencia.estado === "votacion_abierta" &&
+            Number.isFinite(cierreVotacion.getTime())
+        ) {
+
+            function actualizarContador() {
+
+                const diferencia =
+                    cierreVotacion - new Date();
+
+                if (diferencia <= 0) {
+
+                    detenerContador();
+
+                    contador.textContent =
+                        "Votación cerrada";
+
+                    mostrarRaid(competencia.id);
+
+                    return;
+
+                }
+
+                const horas = Math.floor(
+                    diferencia / 3600000
+                );
+
+                const minutos = Math.floor(
+                    (diferencia % 3600000) / 60000
+                );
+
+                const segundos = Math.floor(
+                    (diferencia % 60000) / 1000
+                );
+
+                contador.textContent =
+                    "⏳ Cierre a las 09:00 · Faltan " +
+                    horas + " h " +
+                    minutos + " min " +
+                    segundos + " s";
+
+            }
+
+            intervaloVotacion = setInterval(
+                actualizarContador,
+                1000
+            );
+
+            actualizarContador();
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        app.innerHTML = `
+            <div class="mensaje mensaje-error">
+
+                No se pudo cargar el Raid.
+
+            </div>
+        `;
+
+    }
+
+}
+
+/* ==========================================================
+   RESULTADOS DE CADA COMPETENCIA
+========================================================== */
+
+function renderResultadosRaid(
+    participantes,
+    mapaResultadosRaid,
+    mapaDeportivos
+) {
+
+    const filas = participantes
+
+        .map(participante => ({
+
+            participante,
+
+            resultado: mapaResultadosRaid.get(
+                String(participante.id)
+            )
+
+        }))
+
+        .filter(item => item.resultado)
+
+        .sort((a,b) => {
+
+            const clasificadoA =
+                esClasificado(a.resultado);
+
+            const clasificadoB =
+                esClasificado(b.resultado);
+
+            if (clasificadoA && !clasificadoB) {
+                return -1;
+            }
+
+            if (!clasificadoA && clasificadoB) {
+                return 1;
+            }
+
+            if (clasificadoA && clasificadoB) {
+
+                return numeroOrden(a.resultado.puesto) -
+                    numeroOrden(b.resultado.puesto);
+
+            }
+
+            return String(a.participante.nombre_nomina || "")
+                .localeCompare(
+                    String(b.participante.nombre_nomina || ""),
+                    "es"
+                );
+
+        });
+
+    return `
+        <div class="tarjeta">
+
+            <h3>Resultado</h3>
+
+            <div class="ranking-lista">
+
+                ${filas.map(item => {
+
+                    const participante =
+                        item.participante;
+
+                    const resultado =
+                        item.resultado;
+
+                    const deportivo = mapaDeportivos.get(
+                        String(participante.caballo_deportivo_id)
+                    );
+
+                    const puesto =
+                        esClasificado(resultado) &&
+                        resultado.puesto !== null &&
+                        resultado.puesto !== undefined
+
+                            ? resultado.puesto + "º"
+
+                            : "-";
+
+                    const estado = String(
+                        resultado.estado_resultado || ""
+                    ).replaceAll("_", " ");
+
+                    const puntos =
+                        numeroValido(resultado.puntaje_feu);
+
+                    return `
+                        <div class="ranking-fila">
+
+                            <div class="ranking-puesto">
+
+                                ${escapar(puesto)}
+
+                            </div>
+
+                            <div>
+
+                                ${enlaceCaballo(
+                                    participante,
+                                    deportivo,
+                                    "ranking-nombre"
+                                )}
+
+                                <div class="caballo-detalle">
+
+                                    ${participante.jinete
+                                        ? "Jinete: " +
+                                            escapar(participante.jinete)
+                                        : ""
+                                    }
+
+                                </div>
+
+                                <div class="caballo-detalle">
+
+                                    ${escapar(estado)}
+
+                                    ${resultado.promedio_kmh !== null &&
+                                        resultado.promedio_kmh !== undefined
+
+                                        ? " · " +
+                                            velocidadFormateada(
+                                                resultado.promedio_kmh
+                                            )
+
+                                        : ""
+                                    }
+
+                                    ${puntos !== null
+
+                                        ? " · " +
+                                            formatoDecimal.format(puntos) +
+                                            " puntos"
+
+                                        : ""
+                                    }
+
+                                </div>
+
+                            </div>
+
+                            <div style="
+                                text-align:right;
+                                font-size:12px;
+                                font-weight:800;
+                                color:var(--azul)
+                            ">
+
+                                ${resultado.premio_feu
+
+                                    ? "🐴 " +
+                                        (
+                                            resultado.premio_feu_ppm !== null &&
+                                            resultado.premio_feu_ppm !== undefined
+
+                                                ? escapar(
+                                                    resultado.premio_feu_ppm
+                                                ) + " ppm"
+
+                                                : ""
+                                        )
+
+                                    : ""
+                                }
+
+                            </div>
+
+                        </div>
+                    `;
+
+                }).join("")}
+
+            </div>
+
+        </div>
+    `;
+
+}
+
+/* ==========================================================
+   FAVORITOS DEL PÚBLICO
+========================================================== */
+
+function renderTop4(
+    top4,
+    mapaDeportivos
+) {
+
+    return `
+        <div class="tarjeta top4">
+
+            <h3>Favoritos del público</h3>
+
+            <div class="ranking-lista">
+
+                ${top4.map((item, indice) => {
+
+                    const participante =
+                        item.participante;
+
+                    const deportivo = mapaDeportivos.get(
+                        String(
+                            participante.caballo_deportivo_id
+                        )
+                    );
+
+                    return `
+                        <div class="ranking-fila">
+
+                            <div class="ranking-puesto">
+
+                                ${indice + 1}
+
+                            </div>
+
+                            <div>
+
+                                ${enlaceCaballo(
+                                    participante,
+                                    deportivo,
+                                    "ranking-nombre"
+                                )}
+
+                            </div>
+
+                            <div class="ranking-porcentaje">
+
+                                ${item.porcentaje}%
+
+                            </div>
+
+                        </div>
+                    `;
+
+                }).join("")}
+
+            </div>
+
+        </div>
+    `;
+
+}
+
+/* ==========================================================
+   NÓMINA Y FILA DE VOTACIÓN
+========================================================== */
+
+function renderParticipante(
+    participante,
+    deportivo,
+    competencia,
+    yaVoto,
+    mostrarPorcentajes,
+    conteos,
+    totalVotos
+) {
+
+    const cantidad =
+        conteos.get(
+            String(participante.id)
+        ) || 0;
+
+    const porc = porcentaje(
+        cantidad,
+        totalVotos
+    );
+
+    const puedeVotar =
+        competencia.estado === "votacion_abierta" &&
+        !yaVoto;
+
+    return `
+        <div class="caballo-voto">
+
+            <div class="numero-marcacion">
+
+                ${escapar(
+                    participante.numero_marcacion || "-"
+                )}
+
+            </div>
+
+            <div class="caballo-info">
+
+                ${enlaceCaballo(
+                    participante,
+                    deportivo
+                )}
+
+                <div class="caballo-detalle">
+
+                    ${participante.jinete
+
+                        ? "Jinete: " +
+                            escapar(participante.jinete)
+
+                        : ""
+                    }
+
+                    ${participante.propietario_nomina
+
+                        ? (
+                            participante.jinete
+                                ? " · "
+                                : ""
+                        ) +
+                        "Propietario: " +
+                        escapar(participante.propietario_nomina)
+
+                        : ""
+                    }
+
+                </div>
+
+                ${mostrarPorcentajes
+
+                    ? `
+                        <div class="barra">
+
+                            <span style="width:${porc}%"></span>
+
+                        </div>
+                    `
+
+                    : ""
+                }
+
+            </div>
+
+            ${puedeVotar
+
+                ? `
+                    <div class="accion-voto">
+
+                        <button type="button"
+                            class="boton-votar"
+                            data-votar="${escapar(participante.id)}">
+
+                            Votar
+
+                        </button>
+
+                    </div>
+                `
+
+                : mostrarPorcentajes
+
+                    ? `
+                        <div class="porcentaje-publico">
+
+                            ${porc}%
+
+                        </div>
+                    `
+
+                    : ""
+            }
+
+        </div>
+    `;
+
+}
+
+/* ==========================================================
+   REGISTRAR VOTO
+========================================================== */
+
+async function registrarVoto(
+    competenciaId,
+    participanteId
+) {
+
+    const confirmar = confirm(
+        "¿Confirmás tu voto por este caballo?"
+    );
+
+    if (!confirmar) return;
+
+    const botones =
+        document.querySelectorAll("[data-votar]");
+
+    botones.forEach(boton => {
+
+        boton.disabled = true;
 
     });
 
-    return contenidoOriginal +
-        renderSeccionPadrillos();
+    try {
 
-};
+        const competencias = await apiGet(
+            "competencias?select=id,estado,fecha" +
+            "&id=eq." +
+            encodeURIComponent(competenciaId) +
+            "&limit=1"
+        );
+
+        const competencia = competencias[0];
+
+        if (
+            !competencia ||
+            competencia.estado !== "votacion_abierta" ||
+            (
+                competencia.fecha &&
+                new Date() >= new Date(
+                    competencia.fecha + "T09:00:00-03:00"
+                )
+            )
+        ) {
+
+            alert(
+                "La votación de esta competencia está cerrada."
+            );
+
+            await mostrarRaid(competenciaId);
+
+            return;
+
+        }
+
+        const voterKey = obtenerVoterKey();
+
+        await apiPost("votos_favoritos", {
+
+            competencia_id: Number(competenciaId),
+
+            participante_id: Number(participanteId),
+
+            voter_key: voterKey
+
+        });
+
+        localStorage.setItem(
+
+            "favoritosVotoRaid_" + competenciaId,
+
+            String(participanteId)
+
+        );
+
+        await mostrarRaid(competenciaId);
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (error.codigo === "23505") {
+
+            localStorage.setItem(
+
+                "favoritosVotoRaid_" + competenciaId,
+
+                "registrado"
+
+            );
+
+            await mostrarRaid(competenciaId);
+
+        } else {
+
+            alert(
+
+                "No se pudo confirmar el voto. " +
+                "Intentá nuevamente."
+
+            );
+
+            botones.forEach(boton => {
+
+                boton.disabled = false;
+
+            });
+
+        }
+
+    }
+
+}
+
+/* ==========================================================
+   FICHA DEPORTIVA
+========================================================== */
+
+async function mostrarCaballo(caballoDeportivoId) {
+
+    detenerContador();
+
+    app.innerHTML = `
+        <div class="mensaje">
+
+            Cargando caballo...
+
+        </div>
+    `;
+
+    try {
+
+        const datos = await apiGet(
+            "caballos_deportivos?select=*&id=eq." +
+            encodeURIComponent(caballoDeportivoId) +
+            "&limit=1"
+        );
+
+        const caballo = datos[0];
+
+        if (!caballo) {
+
+            app.innerHTML = `
+                <div class="mensaje">
+
+                    Caballo no encontrado.
+
+                </div>
+            `;
+
+            return;
+
+        }
+
+        /* CABALLOS REGISTRADOS EN SDU */
+
+        if (caballo.caballo_id) {
+
+            window.location.href =
+                "index.html?caballo=" +
+                encodeURIComponent(
+                    caballo.nombre_principal
+                );
+
+            return;
+
+        }
+
+        /* CABALLOS CON FICHA DEPORTIVA */
+
+        const [
+            aliases,
+            participantes
+        ] = await Promise.all([
+
+            apiTodos(
+                "alias_caballos?select=*" +
+                "&caballo_deportivo_id=eq." +
+                encodeURIComponent(caballo.id)
+            ),
+
+            apiTodos(
+                "participantes_competencia?select=*" +
+                "&caballo_deportivo_id=eq." +
+                encodeURIComponent(caballo.id)
+            )
+
+        ]);
+
+        const participanteIds =
+            participantes.map(p => p.id);
+
+        const competenciaIds = [...new Set(
+            participantes.map(p => p.competencia_id)
+        )];
+
+        const [
+            resultados,
+            competencias
+        ] = await Promise.all([
+
+            consultarEnLotes(
+                "resultados_competencia",
+                "*",
+                "participante_id",
+                participanteIds
+            ),
+
+            consultarEnLotes(
+                "competencias",
+                "*",
+                "id",
+                competenciaIds
+            )
+
+        ]);
+
+        const mapaCompetencias = new Map(
+
+            competencias
+
+                .filter(c => c.estado !== "borrador")
+
+                .map(c => [
+                    String(c.id),
+                    c
+                ])
+
+        );
+
+        const mapaResultados = new Map(
+
+            resultados.map(r => [
+                String(r.participante_id),
+                r
+            ])
+
+        );
+
+        const campana = participantes
+
+            .map(participante => ({
+
+                participante,
+
+                competencia: mapaCompetencias.get(
+                    String(participante.competencia_id)
+                ),
+
+                resultado: mapaResultados.get(
+                    String(participante.id)
+                )
+
+            }))
+
+            .filter(item => item.competencia)
+
+            .sort((a,b) =>
+
+                String(b.competencia.fecha || "")
+                    .localeCompare(
+                        String(a.competencia.fecha || "")
+                    ) ||
+
+                Number(b.competencia.id) -
+                Number(a.competencia.id)
+
+            );
+
+        const conResultado = campana.filter(
+            item => item.resultado
+        );
+
+        const triunfos = conResultado.filter(item =>
+
+            esClasificado(item.resultado) &&
+
+            Number(item.resultado.puesto) === 1
+
+        ).length;
+
+        const segundos = conResultado.filter(item =>
+
+            esClasificado(item.resultado) &&
+
+            Number(item.resultado.puesto) === 2
+
+        ).length;
+
+        const terceros = conResultado.filter(item =>
+
+            esClasificado(item.resultado) &&
+
+            Number(item.resultado.puesto) === 3
+
+        ).length;
+
+        const premiosFeu = conResultado.filter(
+
+            item => item.resultado.premio_feu
+
+        ).length;
+
+        app.innerHTML = `
+
+            <div class="tarjeta ficha-caballo">
+
+                <h2>
+
+                    ${escapar(caballo.nombre_principal)}
+
+                </h2>
+
+                <p class="subtitulo">
+
+                    Ficha deportiva · Sangres del Uruguay
+
+                </p>
+
+                <div class="datos-caballo">
+
+                    <div class="dato">
+
+                        <strong>Propietario actual</strong>
+
+                        ${escapar(
+                            caballo.propietario_actual || "-"
+                        )}
+
+                    </div>
+
+                    <div class="dato">
+
+                        <strong>Chip</strong>
+
+                        ${escapar(caballo.chip || "-")}
+
+                    </div>
+
+                    <div class="dato">
+
+                        <strong>Pasaporte FEU</strong>
+
+                        ${escapar(
+                            caballo.pasaporte_feu || "-"
+                        )}
+
+                    </div>
+
+                </div>
+
+                ${aliases.length
+
+                    ? `
+                        <div style="margin-top:15px">
+
+                            <strong>Alias:</strong>
+
+                            ${aliases.map(alias =>
+
+                                escapar(alias.alias)
+
+                            ).join(", ")}
+
+                        </div>
+                    `
+
+                    : ""
+                }
+
+                <div class="resumen-deportivo">
+
+                    <div class="resumen-item">
+
+                        <strong>
+
+                            ${conResultado.length}
+
+                        </strong>
+
+                        <small>Competencias</small>
+
+                    </div>
+
+                    <div class="resumen-item">
+
+                        <strong>
+
+                            ${triunfos}
+
+                        </strong>
+
+                        <small>Triunfos</small>
+
+                    </div>
+
+                    <div class="resumen-item">
+
+                        <strong>
+
+                            ${segundos}
+
+                        </strong>
+
+                        <small>Segundos</small>
+
+                    </div>
+
+                    <div class="resumen-item">
+
+                        <strong>
+
+                            ${terceros}
+
+                        </strong>
+
+                        <small>Terceros</small>
+
+                    </div>
+
+                    <div class="resumen-item">
+
+                        <strong>
+
+                            ${premiosFeu}
+
+                        </strong>
+
+                        <small>❤️🐴 FEU</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="tarjeta">
+
+                <h3>Campaña deportiva</h3>
+
+                ${campana.length
+
+                    ? `
+                        <div class="tabla-contenedor">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Fecha</th>
+
+                                        <th>Raid</th>
+
+                                        <th>Distancia</th>
+
+                                        <th>Puesto</th>
+
+                                        <th>Estado</th>
+
+                                        <th>Promedio</th>
+
+                                        <th>Puntos FEU</th>
+
+                                        <th>Premio FEU</th>
+
+                                        <th>Observaciones</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    ${campana.map(
+                                        filaCampana
+                                    ).join("")}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    `
+
+                    : `
+                        <div class="mensaje">
+
+                            Todavía no hay resultados deportivos cargados.
+
+                        </div>
+                    `
+                }
+
+            </div>
+
+        `;
+
+    } catch (error) {
+
+        console.error(error);
+
+        app.innerHTML = `
+            <div class="mensaje mensaje-error">
+
+                No se pudo cargar la ficha deportiva.
+
+            </div>
+        `;
+
+    }
+
+}
+
+/* ==========================================================
+   FILA DE CAMPAÑA DEPORTIVA
+========================================================== */
+
+function filaCampana(item) {
+
+    const competencia = item.competencia;
+
+    const resultado = item.resultado;
+
+    let puesto = "-";
+
+    let estado = "-";
+
+    let promedio = "-";
+
+    let premio = "-";
+
+    let observaciones = "-";
+
+    let puntos = "-";
+
+    if (resultado) {
+
+        estado =
+            resultado.estado_resultado || "-";
+
+        if (
+            esClasificado(resultado) &&
+            resultado.puesto !== null &&
+            resultado.puesto !== undefined
+        ) {
+
+            puesto = resultado.puesto;
+
+        }
+
+        if (
+            resultado.promedio_kmh !== null &&
+            resultado.promedio_kmh !== undefined
+        ) {
+
+            promedio =
+                resultado.promedio_kmh + " km/h";
+
+        }
+
+        const puntaje = numeroValido(
+            resultado.puntaje_feu
+        );
+
+        if (puntaje !== null) {
+
+            puntos = formatoDecimal.format(
+                puntaje
+            );
+
+        }
+
+        if (resultado.premio_feu) {
+
+            premio = "❤️🐴";
+
+            if (
+                resultado.premio_feu_ppm !== null &&
+                resultado.premio_feu_ppm !== undefined
+            ) {
+
+                premio += " " +
+                    resultado.premio_feu_ppm +
+                    " ppm";
+
+            }
+
+        }
+
+        observaciones =
+            resultado.observaciones || "-";
+
+    }
+
+    return `
+        <tr>
+
+            <td>
+
+                ${escapar(
+                    fechaUY(competencia.fecha)
+                )}
+
+            </td>
+
+            <td>
+
+                <a href="favoritos.html?raid=${encodeURIComponent(
+                    competencia.id
+                )}"
+                    style="
+                        color:var(--azul);
+                        font-weight:700;
+                        text-decoration:none
+                    ">
+
+                    ${escapar(
+                        nombreCompetencia(competencia.nombre)
+                    )}
+
+                </a>
+
+            </td>
+
+            <td>
+
+                ${competencia.distancia_km
+
+                    ? escapar(competencia.distancia_km) +
+                        " km"
+
+                    : "-"
+                }
+
+            </td>
+
+            <td>
+
+                ${escapar(puesto)}
+
+            </td>
+
+            <td>
+
+                ${escapar(estado)}
+
+            </td>
+
+            <td>
+
+                ${escapar(promedio)}
+
+            </td>
+
+            <td style="font-weight:700">
+
+                ${escapar(puntos)}
+
+            </td>
+
+            <td class="premio-feu">
+
+                ${escapar(premio)}
+
+            </td>
+
+            <td>
+
+                ${escapar(observaciones)}
+
+            </td>
+
+        </tr>
+    `;
+
+}
+
+/* ==========================================================
+   MENÚ SECUNDARIO
+========================================================== */
+
+async function cargarMenuSecundario() {
+
+    try {
+
+        const competencias = await apiTodos(
+            "competencias?select=id,fecha,estado"
+        );
+
+        actualizarMenu(competencias);
+
+    } catch (error) {
+
+        console.warn(
+
+            "No se pudo actualizar el menú de temporadas",
+
+            error
+
+        );
+
+    }
+
+}
+
+/* ==========================================================
+   ROUTER Y NAVEGACIÓN
+========================================================== */
+
+async function cargarRuta() {
+
+    detenerContador();
+
+    cerrarMenu();
+
+    const params =
+        new URLSearchParams(window.location.search);
+
+    const raid = params.get("raid");
+
+    const caballo = params.get("caballo");
+
+    window.scrollTo({
+
+        top: 0,
+
+        behavior: "instant"
+
+    });
+
+    if (caballo) {
+
+        await Promise.all([
+
+            cargarMenuSecundario(),
+
+            mostrarCaballo(caballo)
+
+        ]);
+
+        return;
+
+    }
+
+    if (raid) {
+
+        await Promise.all([
+
+            cargarMenuSecundario(),
+
+            mostrarRaid(raid)
+
+        ]);
+
+        return;
+
+    }
+
+    await mostrarInicio();
+
+}
+
+/* ==========================================================
+   NAVEGACIÓN DEL NAVEGADOR
+========================================================== */
+
+window.addEventListener("pageshow", evento => {
+
+    if (evento.persisted) {
+
+        cargarRuta();
+
+    }
+
+});
+
+window.addEventListener(
+    "pagehide",
+    detenerContador
+);
+
+/* ==========================================================
+   INICIALIZACIÓN DE FAVORITOS
+========================================================== */
+
+cargarRuta().catch(error => {
+
+    console.error(
+        "Error al iniciar Favoritos:",
+        error
+    );
+
+    app.innerHTML = `
+
+        <div class="mensaje mensaje-error">
+
+            No se pudo iniciar Favoritos.
+
+            <br><br>
+
+            <a href="favoritos.html">
+
+                Volver al inicio
+
+            </a>
+
+        </div>
+
+    `;
+
+});
 
 </script>
+
+</body>
+</html>
