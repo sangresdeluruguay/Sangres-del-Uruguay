@@ -1017,6 +1017,8 @@ function renderMenu(competencias){
       p.get("vista")==="historicos"
     )}
 
+    ${link("Compartir en redes",url({vista:"redes"}),p.get("vista")==="redes")}
+
     <div class="menu-titulo">SANGRES DEL URUGUAY</div>
 
     ${link("Favoritos público","favoritos.html")}
@@ -3970,6 +3972,95 @@ async function mostrarControlEstadisticas(anio,competencias){
   `;
 }
 
+/* Compartir en redes: consultas de solo lectura y exportación PNG */
+async function redesLotes(tabla,campos,columna,ids){
+ const unicos=[...new Set(ids.filter(v=>v!=null))], salida=[];
+ for(let i=0;i<unicos.length;i+=180){
+  const grupos=[];
+  for(let j=i;j<Math.min(i+180,unicos.length);j+=45) grupos.push(apiTodos(`${tabla}?select=${campos}&${columna}=in.(${unicos.slice(j,Math.min(j+45,i+180)).join(',')})`));
+  salida.push(...(await Promise.all(grupos)).flat());
+ }
+ return salida;
+}
+const redesNum=v=>v==null||String(v).trim()===''?null:numeroSeguro(v);
+const redesFmt=v=>Number(v).toLocaleString('es-UY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const redesClave=v=>String(v??'').trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+async function redesDatos(cs){
+ const ps=await redesLotes('participantes_competencia','id,competencia_id,caballo_deportivo_id,nombre_nomina,chip','competencia_id',cs.map(c=>c.id));
+ const [rs,ds]=await Promise.all([redesLotes('resultados_competencia','id,participante_id,puesto,estado_resultado,puntaje_feu,promedio_kmh,premio_feu,premio_feu_ppm','participante_id',ps.map(p=>p.id)),redesLotes('caballos_deportivos','id,caballo_id,nombre_principal','id',ps.map(p=>p.caballo_deportivo_id))]);
+ const cm=new Map(cs.map(c=>[String(c.id),c])),rm=new Map(rs.map(r=>[String(r.participante_id),r])),dm=new Map(ds.map(d=>[String(d.id),d]));
+ const hs=new Map(), acts=[], vistos=new Set();
+ for(const p of ps){
+  const r=rm.get(String(p.id)),c=cm.get(String(p.competencia_id)),d=dm.get(String(p.caballo_deportivo_id)); if(!r||!c)continue;
+  const k=p.caballo_deportivo_id?'id:'+p.caballo_deportivo_id:p.chip?'chip:'+p.chip:'p:'+p.id;
+  const ak=k+':'+c.id;if(vistos.has(ak))continue;vistos.add(ak);
+  if(!hs.has(k))hs.set(k,{nombre:d?.nombre_principal||p.nombre_nomina,participaciones:0,primeros:0,podios:0,clasificaciones:0,puntos:0,conPuntos:0});
+  const h=hs.get(k),estado=redesClave(r.estado_resultado),cl=estado==='CLASIFICADO',puesto=redesNum(r.puesto),pts=redesNum(r.puntaje_feu);
+  if(['CLASIFICADO','NC','NO_CLASIFICADO','NO CLASIFICADO','DQ','DESCALIFICADO','RETIRADO'].includes(estado))h.participaciones++;
+  if(cl){h.clasificaciones++;if(puesto===1)h.primeros++;if([1,2,3].includes(puesto))h.podios++;}
+  if(pts!==null){h.puntos+=Math.round(pts*100);h.conPuntos++;}
+  acts.push({p,r,c,d,h,cl,puesto,pts});
+ }
+ const gs=await redesLotes('Caballos','id,Nombre,Padre','id',acts.filter(a=>a.cl).map(a=>a.d?.caballo_id));
+ const gm=new Map(gs.map(g=>[String(g.id),g])),ss=new Map(),sv=new Set();
+ for(const a of acts.filter(a=>a.cl)){
+  const g=gm.get(String(a.d?.caballo_id)),n=String(g?.Padre??'').trim().replace(/\s+/g,' '),k=redesClave(n);
+  if(!k||['-','—','DESCONOCIDO','SIN DATOS','SIN REGISTRO','N/N','NN','NO REGISTRADO'].includes(k))continue;
+  const ak=g.id+':'+a.c.id;if(sv.has(ak))continue;sv.add(ak);
+  if(!ss.has(k))ss.set(k,{nombre:n,hijos:new Set(),actuaciones:0,puntos:0,primeros:0,segundos:0,terceros:0,top5:0,top10:0});
+  const s=ss.get(k);s.hijos.add(g.id);s.actuaciones++;if(a.pts!==null)s.puntos+=Math.round(a.pts*100);
+  if(a.puesto===1)s.primeros++;else if(a.puesto===2)s.segundos++;else if(a.puesto===3)s.terceros++;else if([4,5].includes(a.puesto))s.top5++;else if(Number.isInteger(a.puesto)&&a.puesto>=6&&a.puesto<=10)s.top10++;
+ }
+ return {hs:[...hs.values()],acts,ss:[...ss.values()],cs};
+}
+function redesPlacas(d,orden){
+ const placas=[];
+ function agregar(id,titulo,filas,max=4){if(!filas.length)return;for(let i=0;i<filas.length;i+=max)placas.push({id:id+'-'+(i/max+1),titulo,filas:filas.slice(i,i+max),pagina:i/max+1,total:Math.ceil(filas.length/max)});}
+ function podio(lista,cmp,crear){let pos=0;return lista.sort((a,b)=>cmp(a,b)||a.nombre.localeCompare(b.nombre,'es')).flatMap((v,i,arr)=>{if(!i||cmp(v,arr[i-1]))pos=i+1;return pos<=3?[crear(v,pos)]:[];});}
+ agregar('podio','PODIO DE LA TEMPORADA',podio(d.hs.filter(h=>h.conPuntos),(a,b)=>b.puntos-a.puntos,(h,pos)=>({nombre:h.nombre,valor:redesFmt(h.puntos/100)+' puntos',pos})),3);
+ const destacados=[];for(const [campo,titulo] of [['participaciones','Más participaciones'],['primeros','Más victorias'],['podios','Más podios'],['clasificaciones','Más clasificaciones']]){const max=Math.max(0,...d.hs.map(h=>h[campo]));if(max)d.hs.filter(h=>h[campo]===max).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).forEach(h=>destacados.push({etiqueta:titulo,nombre:h.nombre,valor:String(max)}));}
+ agregar('destacados','CABALLOS DESTACADOS',destacados);
+ const detalle=a=>[a.c.nombre,a.c.localidad,fechaUY(a.c.fecha)].filter(Boolean).join(' · ');
+ const velocidades=[];for(const km of [...new Set(d.cs.map(c=>Number(c.distancia_km)))].sort((a,b)=>a-b)){const xs=d.acts.filter(a=>a.cl&&a.puesto===1&&Number(a.c.distancia_km)===km&&redesNum(a.r.promedio_kmh)>0);const max=Math.max(0,...xs.map(a=>redesNum(a.r.promedio_kmh)));xs.filter(a=>redesNum(a.r.promedio_kmh)===max).forEach(a=>velocidades.push({etiqueta:km+' KM',nombre:a.h.nombre,valor:redesFmt(max)+' km/h',detalle:detalle(a)}));}
+ agregar('velocidades','LOS MÁS RÁPIDOS',velocidades,3);
+ const pulsos=d.acts.filter(a=>a.r.premio_feu===true&&Number.isInteger(redesNum(a.r.premio_feu_ppm))&&redesNum(a.r.premio_feu_ppm)>0);const min=Math.min(...pulsos.map(a=>redesNum(a.r.premio_feu_ppm)));
+ agregar('frecuencia','MENOR FRECUENCIA CARDÍACA',pulsos.filter(a=>redesNum(a.r.premio_feu_ppm)===min).map(a=>({etiqueta:'PREMIO FEU · '+a.c.distancia_km+' KM',nombre:a.h.nombre,valor:min+' lpm',detalle:detalle(a)+(redesNum(a.r.promedio_kmh)>0?' · '+redesFmt(a.r.promedio_kmh)+' km/h':'')})),3);
+ const cmp=(a,b)=>(orden==='puntos'?b.puntos-a.puntos:orden==='hijos'?b.hijos.size-a.hijos.size:0)||b.primeros-a.primeros||b.segundos-a.segundos||b.terceros-a.terceros||b.top5-a.top5||b.top10-a.top10||b.actuaciones-a.actuaciones;
+ agregar('padrillos','PADRILLOS DESTACADOS',podio(d.ss.slice(),cmp,(s,pos)=>({nombre:s.nombre,pos,valor:`${s.hijos.size} hijos · ${s.actuaciones} actuaciones`,detalle:redesFmt(s.puntos/100)+' puntos',puestos:[s.primeros,s.segundos,s.terceros,s.top5,s.top10]})),3);
+ return placas;
+}
+function redesDibujar(canvas,placa,anio,tipo,escala,logo){
+ canvas.width=1080*escala;canvas.height=1350*escala;const ctx=canvas.getContext('2d');if(!ctx)throw Error('El navegador no admite esta resolución.');ctx.scale(escala,escala);
+ const oro='#C9AD70',blanco='#FFFFFF';ctx.fillStyle='#17233B';ctx.fillRect(0,0,1080,1350);ctx.strokeStyle=oro;ctx.lineWidth=2;ctx.strokeRect(32,32,1016,1286);
+ function t(texto,x,y,tam,color=blanco,peso=700,max=920,align='center'){texto=String(texto??'');ctx.textAlign=align;ctx.fillStyle=color;ctx.font=`${peso} ${tam}px Arial, sans-serif`;while(ctx.measureText(texto).width>max&&tam>18){tam--;ctx.font=`${peso} ${tam}px Arial, sans-serif`;}ctx.fillText(texto,x,y,max);}
+ function linea(y){ctx.strokeStyle='#45536B';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(76,y);ctx.lineTo(1004,y);ctx.stroke();}
+ function copa(x,y,pos){ctx.save();ctx.translate(x,y);ctx.scale(2.2,2.2);ctx.strokeStyle=['','#D7B65E','#C8D0DA','#C28A62'][pos];ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';const p=new Path2D('M8 21h8 M12 17v4 M7 4h10v7a5 5 0 0 1-10 0V4Z M7 7H4v2a4 4 0 0 0 4 4 M17 7h3v2a4 4 0 0 1-4 4');ctx.stroke(p);ctx.restore();}
+ if(logo){const f=Math.min(160/logo.width,82/logo.height);ctx.drawImage(logo,540-logo.width*f/2,53,logo.width*f,logo.height*f);}
+ t('SANGRES DEL URUGUAY',540,logo?172:125,32,oro,700);t(placa.titulo,540,242,57,blanco,800);t(`TEMPORADA ${anio} · PRUEBAS ${tipo.toUpperCase()}`,540,302,30,oro);linea(332);
+ const n=placa.filas.length,alto=Math.min(280,850/n),inicio=350+(850-alto*n)/2;
+ placa.filas.forEach((r,i)=>{const y=inicio+i*alto;let nombreY=y+76;if(r.etiqueta)t(r.etiqueta.toUpperCase(),540,y+37,31,oro);if(r.pos){copa(85,y+34,r.pos);nombreY=y+67;}
+ t(r.nombre,540,nombreY,55,blanco,800,r.pos?760:920);t(r.valor,540,nombreY+57,46,oro,700);if(r.detalle)t(r.detalle,540,nombreY+102,30,blanco,400);if(r.puestos){const etiquetas=['1.º','2.º','3.º','Top 5','Top 10'];r.puestos.forEach((v,j)=>{const x=160+j*190;t(v,x,nombreY+148,36,blanco);t(etiquetas[j],x,nombreY+180,24,oro,400);});}if(i<n-1)linea(y+alto-7);});
+ linea(1215);t('FAVORITOS · SANGRESDELURUGUAY.COM.UY',540,1267,26,oro);if(placa.total>1)t(`${placa.pagina} / ${placa.total}`,540,1300,22,blanco,400);
+}
+async function redesPNG(p,anio,tipo,escala,logo){const c=document.createElement('canvas');try{redesDibujar(c,p,anio,tipo,escala,logo);return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('No se pudo exportar. Probá una resolución menor o Chrome.')),'image/png'));}finally{c.width=1;c.height=1;}}
+function redesDescargar(blob,nombre){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+// ZIP sin dependencias externas, almacenamiento sin compresión (PNG ya comprimido).
+async function redesZIP(archivos){const partes=[],central=[];let offset=0,tamCentral=0;const tabla=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=(i&1)?(0xedb88320^(i>>>1)):i>>>1;return i>>>0;});for(const a of archivos){const n=new TextEncoder().encode(a.nombre),b=new Uint8Array(await a.blob.arrayBuffer());let crc=0xffffffff;for(const v of b)crc=tabla[(crc^v)&255]^(crc>>>8);crc=(crc^0xffffffff)>>>0;const l=new Uint8Array(30+n.length),v=new DataView(l.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,crc,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);l.set(n,30);partes.push(l,a.blob);const h=new Uint8Array(46+n.length),w=new DataView(h.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint32(16,crc,true);w.setUint32(20,b.length,true);w.setUint32(24,b.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);h.set(n,46);central.push(h);tamCentral+=h.length;offset+=l.length+b.length;}const e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,archivos.length,true);v.setUint16(10,archivos.length,true);v.setUint32(12,tamCentral,true);v.setUint32(16,offset,true);return new Blob([...partes,...central,e],{type:'application/zip'});}
+async function mostrarRedes(competencias){
+ const anios=[...new Set(competencias.map(temporadaDe).filter(Boolean))].sort((a,b)=>b-a);if(!anios.length)anios.push(2026);
+ app.innerHTML=`<div class="tarjeta"><h2>Compartir en redes</h2><p class="subtitulo">Placas verticales 4:5 · PNG · Resultados definitivos</p><div class="grid-form"><div class="campo"><label>Temporada</label><select id="redAnio" data-sin-cambios>${anios.map(a=>`<option>${a}</option>`).join('')}</select></div><div class="campo"><label>Categoría</label><select id="redTipo" data-sin-cambios><option value="largas">Pruebas largas</option><option value="cortas">Pruebas cortas</option></select></div><div class="campo"><label>Resolución</label><select id="redEscala" data-sin-cambios><option value="4">Ultra HD · 4320 × 5400</option><option value="3">3240 × 4050</option><option value="1">Instagram · 1080 × 1350</option></select></div><div class="campo"><label>Orden de padrillos</label><select id="redOrden" data-sin-cambios><option value="victorias">Por victorias</option><option value="puntos">Por puntos</option><option value="hijos">Por hijos</option></select></div><div class="campo"><label>Logo SDU (opcional, PNG transparente)</label><input type="file" id="redLogo" accept="image/png,image/jpeg,image/webp" data-sin-cambios></div></div><div class="acciones"><button class="boton boton-principal" id="redGenerar">Generar placas</button><button class="boton boton-dorado" id="redTodas" disabled>Descargar todas (ZIP)</button></div><div id="redMensaje"></div></div><div id="redPlacas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px"></div>`;
+ let logo=null,datos=null,placas=[],anio,tipo,ocupado=false;
+ const solicitada=Number(parametros().get('temporada'));if(anios.includes(solicitada))$('redAnio').value=solicitada;
+ function bloquear(b){ocupado=b;for(const id of ['redGenerar','redAnio','redTipo','redEscala','redOrden','redLogo'])$(id).disabled=b;$('redTodas').disabled=b||!placas.length;document.querySelectorAll('[data-red-descarga]').forEach(x=>x.disabled=b);}
+ function nombre(p){return `SDU-${anio}-${tipo}-${p.id}-${1080*Number($('redEscala').value)}.png`;}
+ function pintar(){placas=datos?redesPlacas(datos,$('redOrden').value):[];$('redPlacas').innerHTML='';for(const p of placas){const div=document.createElement('article');div.className='tarjeta';const c=document.createElement('canvas');c.style.cssText='width:100%;height:auto;display:block;border-radius:4px';redesDibujar(c,p,anio,tipo,.5,logo);div.append(c);const b=document.createElement('button');b.className='boton boton-principal';b.style.cssText='width:100%;margin-top:12px';b.textContent='Descargar PNG';b.dataset.redDescarga='';b.onclick=async()=>{if(ocupado)return;bloquear(true);try{redesDescargar(await redesPNG(p,anio,tipo,Number($('redEscala').value),logo),nombre(p));}catch(e){mensaje('redMensaje',e.message,'error');}finally{bloquear(false);}};div.append(b);$('redPlacas').append(div);}$('redTodas').disabled=ocupado||!placas.length;}
+ async function generar(){if(ocupado)return;placas=[];datos=null;$('redPlacas').innerHTML='';bloquear(true);mensaje('redMensaje','Calculando estadísticas...');try{anio=Number($('redAnio').value);tipo=$('redTipo').value;const cs=competencias.filter(c=>temporadaDe(c)===anio&&c.estado==='resultado_definitivo'&&(tipo==='cortas'?Number(c.distancia_km)===60:Number(c.distancia_km)>=80&&Number(c.distancia_km)<=115));datos=await redesDatos(cs);pintar();mensaje('redMensaje',placas.length?`${placas.length} placas listas para descargar.`:'No hay datos para generar placas.');}catch(e){console.error(e);mensaje('redMensaje',e.message,'error');}finally{bloquear(false);}}
+ $('redGenerar').onclick=generar;$('redAnio').onchange=generar;$('redTipo').onchange=generar;$('redOrden').onchange=pintar;
+ $('redLogo').onchange=async()=>{const f=$('redLogo').files[0];if(!f){logo=null;pintar();return;}bloquear(true);const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();logo=im;pintar();}catch(e){mensaje('redMensaje','No se pudo leer el logo.','error');}finally{URL.revokeObjectURL(u);bloquear(false);}};
+ $('redTodas').onclick=async()=>{if(ocupado)return;bloquear(true);try{const archivos=[];for(const p of placas){mensaje('redMensaje',`Exportando ${archivos.length+1} de ${placas.length}...`);archivos.push({nombre:nombre(p),blob:await redesPNG(p,anio,tipo,Number($('redEscala').value),logo)});}redesDescargar(await redesZIP(archivos),`SDU-${anio}-${tipo}.zip`);mensaje('redMensaje','ZIP generado.','exito');}catch(e){mensaje('redMensaje',e.message,'error');}finally{bloquear(false);}};
+ await generar();
+}
+
 /* =====================================================
    ROUTER PRINCIPAL
 ===================================================== */
@@ -4033,6 +4124,11 @@ async function cargarRuta(){
 
     if(vista==="historicos"){
       mostrarHistoricos();
+      return;
+    }
+
+    if(vista==="redes"){
+      await mostrarRedes(competencias);
       return;
     }
 
