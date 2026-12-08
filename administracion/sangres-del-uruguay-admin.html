@@ -1749,23 +1749,97 @@ margin: 0 -35px 0 35px !important;
   .portada-foto { min-height:calc(100vh - 160px); height:auto; background-image:none; }
   #estadoAccesoAdmin:not([hidden]) { display:block !important; padding:24px; text-align:center; }
   #estadoAccesoAdmin[hidden] { display:none !important; }
+
+.sdu-admin-nav a,.sdu-admin-dashboard a { text-decoration:none; }
+.sdu-admin-draft-note { background:#fff8e3;color:#775b12;border:1px solid #ead9a7;padding:12px;border-radius:8px;font-size:13px; }
+ /* Panel administrativo SDU: estructura independiente, sin cambios de datos. */
+:root { --sdu-admin-navy:#17233b; --sdu-admin-gold:#c9a227; --sdu-admin-muted:#66748a; }
+body { background:#f5f6f8; }
+.sdu-admin-layout { display:grid; grid-template-columns:250px minmax(0,1fr); min-height:100vh; }
+.sdu-admin-sidebar { box-sizing:border-box; position:sticky; top:0; height:100vh; overflow-y:auto; align-self:start; background:#17233b; color:#fff; padding:22px 14px 20px; z-index:50; display:flex; flex-direction:column; }
+.sdu-admin-brand { display:flex; flex-direction:column; align-items:center; gap:8px; padding:8px 6px 24px; border-bottom:1px solid #ffffff20; text-align:center; }
+.sdu-admin-brand img { width:82px; height:82px; object-fit:contain; }
+.sdu-admin-brand strong { font-size:15px; font-weight:700; color:#fff; }
+.sdu-admin-brand small { color:#e1c477; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+.sdu-admin-nav { display:flex; flex-direction:column; gap:19px; margin-top:22px; }
+.sdu-admin-nav-group { display:grid; gap:3px; }
+.sdu-admin-nav-group[hidden], .sdu-admin-nav :is(button,a)[hidden] { display:none !important; }
+.sdu-admin-nav-label { padding:0 10px 6px; font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:#aeb9cb; font-weight:700; }
+.sdu-admin-nav :is(button,a), .sdu-admin-sidebar #btnLogin { position:static !important; display:flex !important; align-items:center; gap:10px; width:100%; text-align:left; border:0; padding:11px 10px; background:transparent; border-radius:8px; color:#e9edf5; font-size:13px; font-weight:600; box-sizing:border-box; min-height:42px; white-space:normal; cursor:pointer; }
+.sdu-admin-nav :is(button,a)[hidden], .sdu-admin-sidebar #btnLogin[hidden] { display:none !important; }
+.sdu-admin-nav :is(button,a):hover:not(:disabled), .sdu-admin-nav :is(button,a).activo { background:#c9a22721; color:#f0d38b; }
+.sdu-admin-nav :is(button,a):disabled { opacity:.45; cursor:not-allowed; }
+.sdu-admin-nav :is(button,a):focus-visible, .sdu-admin-menu-toggle:focus-visible, .sdu-admin-card:focus-visible, .sdu-admin-action:focus-visible { outline:2px solid #c9a227; outline-offset:2px; }
+.sdu-admin-icon { width:18px; height:18px; flex:0 0 18px; color:inherit; }
+.sdu-admin-nav .contador-pendiente { margin-left:auto; background:#d32f2f; color:#fff; flex:none; }
+.sdu-admin-sidebar-bottom { margin-top:auto; padding-top:22px; }
+.sdu-admin-workspace { min-width:0; }
+.sdu-admin-topbar { display:flex; align-items:center; gap:12px; justify-content:space-between; min-height:66px; padding:12px 30px; border-bottom:1px solid #e1e5eb; background:#fff; box-sizing:border-box; }
+.sdu-admin-topbar strong { font-size:16px; color:#17233b; }
+.sdu-admin-topbar small { color:#68768a; font-size:12px; }
+.sdu-admin-topbar .sdu-admin-top-label { display:flex; flex-direction:column; gap:4px; margin-right:auto; }
+.sdu-admin-menu-toggle,.sdu-admin-overlay { display:none; }
+.sdu-admin-workspace .portada-foto { min-height:0; height:auto; }
+.sdu-admin-workspace main { width:100%; max-width:1400px; padding:30px clamp(16px,3vw,45px) 50px; box-sizing:border-box; }
+.sdu-admin-workspace #seccionBuscador:has(.sdu-admin-dashboard) { background:transparent; box-shadow:none; padding:0 !important; }
+.sdu-admin-workspace #resultado:has(.sdu-admin-dashboard) { margin-top:0; overflow-x:visible; padding-bottom:0; }
+.sdu-admin-dashboard { text-align:left; }
+.sdu-admin-intro { padding:26px 28px; background:#17233b; color:white; border-radius:14px; display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; }
+.sdu-admin-intro p { margin:0 0 7px; color:#ddc582; letter-spacing:.12em; font-size:11px; font-weight:700; text-transform:uppercase; }
+.sdu-admin-intro h1 { margin:0; font-size:clamp(23px,3vw,32px); }
+.sdu-admin-intro .sdu-admin-action { border:1px solid #c9a227; background:#c9a227; color:#17233b; padding:11px 17px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; }
+.sdu-admin-intro .sdu-admin-action:hover { background:#e0bc54; }
+.sdu-admin-section-title { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:8px; margin:28px 0 14px; }
+.sdu-admin-section-title h2 { margin:0; font-size:19px; }
+.sdu-admin-section-title small { color:#66748a; font-size:12px; }
+.sdu-admin-pending-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.sdu-admin-card { display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left; min-height:132px; padding:17px; background:#fff; color:#17233b; border:1px solid #dce2eb; border-radius:12px; cursor:pointer; font-size:13px; font-weight:700; box-sizing:border-box; }
+.sdu-admin-card:hover { background:#fffdf7; border-color:#c9a227; }
+.sdu-admin-card .sdu-admin-card-label { color:#65738a; font-size:13px; font-weight:600; }
+.sdu-admin-card .sdu-admin-number { font-size:32px; line-height:1.1; font-weight:800; color:#17233b; }
+.sdu-admin-card .sdu-admin-card-link { color:#8c6c18; font-size:12px; }
+.sdu-admin-module-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.sdu-admin-module-list .sdu-admin-card { min-height:105px; }
+.sdu-admin-module-list .sdu-admin-icon { width:24px; height:24px; flex-basis:24px; color:#aa8623; }
+.sdu-admin-workspace #estadoAccesoAdmin { max-width:500px; margin:20px auto; }
+.sdu-admin-access-button { display:block; margin:16px auto 0; background:#17233b; color:#fff; border-radius:8px; padding:10px 20px; border:0; font-size:14px; cursor:pointer; }
+@media (max-width:1000px) and (min-width:761px) { .sdu-admin-layout { grid-template-columns:220px minmax(0,1fr); } .sdu-admin-pending-grid,.sdu-admin-module-list {grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media (max-width:760px) {
+ .sdu-admin-layout { display:block; }
+ .sdu-admin-sidebar { position:fixed; left:0; top:0; width:min(290px,85vw); height:100vh; height:100dvh; transform:translateX(-105%); visibility:hidden; transition:transform .2s ease,visibility .2s; }
+ .sdu-admin-layout.menu-abierto .sdu-admin-sidebar { transform:translateX(0); visibility:visible; }
+ .sdu-admin-layout.menu-abierto .sdu-admin-overlay { display:block; position:fixed; inset:0; z-index:49; border:0; border-radius:0; padding:0; width:100%; background:#111c32a0; }
+ .sdu-admin-menu-toggle { display:flex; align-items:center; justify-content:center; width:40px; height:40px; background:#17233b; border:1px solid #17233b; color:white; border-radius:8px; padding:5px; cursor:pointer; }
+ .sdu-admin-topbar { padding:10px 14px; }
+ .sdu-admin-workspace main { padding:18px 12px 40px; }
+ .sdu-admin-intro { padding:21px 18px; }
+ .sdu-admin-pending-grid,.sdu-admin-module-list { grid-template-columns:1fr; gap:10px; }
+ .sdu-admin-card { min-height:110px; }
+}
+@media print { .sdu-admin-sidebar,.sdu-admin-topbar,.sdu-admin-overlay { display:none !important; } .sdu-admin-layout {display:block;} .sdu-admin-workspace main {padding:0;max-width:none;} }
+@media(prefers-reduced-motion:reduce) { .sdu-admin-sidebar {transition:none;} }
+
   </style>
 </head>
 
 <body>
 
-  <header>
-    <img src="Photoroom_20260816_214628.PNG" alt="SdU" class="header-logo-sdu">
-    <h1>Sangres del Uruguay</h1>
-    <p>Administración</p>
-    <nav class="menu-admin-sdu" aria-label="Administración">
-      <button id="btnLogin" type="button" onclick="abrirLogin()">Ingresar</button>
-      <button id="btnPanelAdmin" type="button" hidden onclick="abrirPanelAdmin()">Panel administrador</button>
-      <button data-admin-nav type="button" hidden onclick="mostrarBuscadorCaballos()">Buscar caballo</button>
-      <button data-admin-nav type="button" hidden onclick="mostrarBusquedaCriadoresPropietarios()">Criadores / Propietarios</button>
-      <button type="button" onclick="window.location.href='sangres-del-uruguay-publico.html'">Volver a la página pública</button>
-    </nav>
-  </header>
+<div id="sduAdminLayout" class="sdu-admin-layout">
+<aside id="sduAdminSidebar" class="sdu-admin-sidebar">
+  <div class="sdu-admin-brand">
+    <img src="Photoroom_20260816_214628.PNG" alt="Logo SDU">
+    <strong>Sangres del Uruguay</strong>
+    <small>Administración</small>
+  </div>
+  <nav class="sdu-admin-nav" aria-label="Menú administrativo">
+<button type="button" id="btnLogin" onclick="cerrarMenuAdminSDU(); abrirLogin()"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h7v16h-7M3 12h13m-5-5 5 5-5 5"/></svg><span>Ingresar</span></button><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">General</div><a data-modulo="panel" id="btnPanelAdmin" hidden href="administracion/sangres-del-uruguay-admin.html?admin=panel" onclick="return seguirEnlaceAdminSDU(event,'panel')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Panel administrador</span></a><a data-modulo="buscar" href="administracion/sangres-del-uruguay-admin.html?vista=buscar-caballo" onclick="return seguirEnlaceAdminSDU(event,'buscar')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Buscar caballo</span></a><a data-modulo="personas" href="administracion/sangres-del-uruguay-admin.html?vista=criadores" onclick="return seguirEnlaceAdminSDU(event,'personas')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Buscar criadores / propietarios</span></a></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Registro</div><a data-modulo="nuevo" href="administracion/sangres-del-uruguay-admin.html?vista=nuevo-caballo" onclick="return seguirEnlaceAdminSDU(event,'nuevo')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>Nuevo caballo</span></a><a data-modulo="editar" href="administracion/sangres-del-uruguay-admin.html?vista=editar-pendientes" onclick="return seguirEnlaceAdminSDU(event,'editar')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1 12-12-5-5L3 14z"/></svg><span>Editar caballos pendientes</span></a><button type="button" data-modulo="criadores" disabled title="Esta función no está incluida en el código original"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Criadores</span></button><button type="button" data-modulo="propietarios" disabled title="Esta función no está incluida en el código original"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Propietarios</span></button></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Solicitudes pendientes</div><a data-modulo="caballos" href="administracion/sangres-del-uruguay-admin.html?vista=caballos-pendientes" onclick="return seguirEnlaceAdminSDU(event,'caballos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/></svg><span>Caballos pendientes</span><span id="contadorCaballosPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a><a data-modulo="criadores-pendientes" href="administracion/sangres-del-uruguay-admin.html?vista=criadores-pendientes" onclick="return seguirEnlaceAdminSDU(event,'criadores-pendientes')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Criadores pendientes</span><span id="contadorCriadoresPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a><a data-modulo="fotos" href="administracion/sangres-del-uruguay-admin.html?vista=fotos-pendientes" onclick="return seguirEnlaceAdminSDU(event,'fotos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 18 7-7 5 5 3-3 3 3"/></svg><span>Fotos pendientes</span><span id="contadorFotosPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Módulos</div><a data-modulo="favoritos" href="favoritos-admin.html" onclick="return seguirEnlaceAdminSDU(event,'favoritos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg><span>Administrar Favoritos</span></a><a data-modulo="padrillos" href="padrillos/padrillos.html?admin=1" onclick="return seguirEnlaceAdminSDU(event,'padrillos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3c0 9 12 9 12 18M18 3c0 9-12 9-12 18M8 6h8M8 18h8M10 10h4M10 14h4"/></svg><span>Administrar Padrillos</span></a><a data-modulo="deportivos" href="Deportivos_del_Uruguay/admin/index.html?seccion=publicaciones" onclick="return seguirEnlaceAdminSDU(event,'deportivos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Administrar Deportivos</span></a></div><div class="sdu-admin-sidebar-bottom"><div class="sdu-admin-nav-group"><div class="sdu-admin-nav-label">Sitio público</div><button type="button" onclick="window.location.href='sangres-del-uruguay-publico.html'"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3 11 13M10 5H3v16h16v-7"/></svg><span>Volver a la página pública</span></button></div></div></nav>
+</aside>
+<button type="button" class="sdu-admin-overlay" aria-label="Cerrar menú" onclick="cerrarMenuAdminSDU()"></button>
+<div class="sdu-admin-workspace">
+  <div class="sdu-admin-topbar">
+    <button id="sduAdminToggle" class="sdu-admin-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="sduAdminSidebar" onclick="toggleMenuAdminSDU()"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div class="sdu-admin-top-label"><strong>Administración</strong><small>Sangres del Uruguay</small></div>
+  </div>
   <section class="portada-foto">
   <main>
     <div id="estadoAccesoAdmin" class="buscador" role="status">Comprobando sesión...</div>
@@ -1828,11 +1902,150 @@ margin: 0 -35px 0 35px !important;
 </section>
   </main>
   </section>
+</div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.12.1/html2pdf.bundle.min.js"></script>
   <script>
     const SUPABASE_KEY = "sb_publishable_Q180CMeKmdMMVRa3WUBvIQ_0ceNY6zK";
     const SUPABASE_URL = "https://arsjvaueyjwntefogmqz.supabase.co";
     let sesionAdmin = null;
+
+function toggleMenuAdminSDU() {
+  const abierto = document.getElementById("sduAdminLayout").classList.toggle("menu-abierto");
+  document.getElementById("sduAdminToggle").setAttribute("aria-expanded", String(abierto));
+}
+function cerrarMenuAdminSDU() {
+  document.getElementById("sduAdminLayout").classList.remove("menu-abierto");
+  document.getElementById("sduAdminToggle").setAttribute("aria-expanded", "false");
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.getElementById("sduAdminLayout").classList.contains("menu-abierto")) {
+    cerrarMenuAdminSDU();
+    document.getElementById("sduAdminToggle").focus();
+  }
+});
+function marcarModuloAdminSDU(modulo) {
+  document.querySelectorAll(".sdu-admin-nav [data-modulo]").forEach(boton => {
+    const activo = boton.dataset.modulo === modulo;
+    boton.classList.toggle("activo", activo);
+    if (activo) boton.setAttribute("aria-current", "page");
+    else boton.removeAttribute("aria-current");
+  });
+}
+function seguirEnlaceAdminSDU(event,modulo) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return true;
+  event.preventDefault();
+  abrirModuloAdminSDU(modulo);
+  return false;
+}
+function abrirModuloAdminSDU(modulo) {
+  if (!sesionAdmin?.access_token) { mostrarAccesoAdmin(); return; }
+  guardarBorradorAdminSDU();
+  cerrarMenuAdminSDU();
+  marcarModuloAdminSDU(modulo);
+  const acciones = {
+    panel: abrirPanelAdmin,
+    buscar: mostrarBuscadorCaballos,
+    personas: mostrarBusquedaCriadoresPropietarios,
+    nuevo: nuevoCaballoDesdePanel,
+    editar: abrirEdicionPendientes,
+    caballos: verCaballosPendientes,
+    "criadores-pendientes": verCriadoresPendientes,
+    fotos: verFotosPendientes,
+    favoritos: () => { window.location.href = "favoritos-admin.html"; },
+    padrillos: () => { window.location.href = "padrillos/padrillos.html?admin=1"; },
+    deportivos: abrirAdministradorDeportivosSDU
+  };
+  if (!acciones[modulo]) return;
+  if (["nuevo","editar","caballos","criadores-pendientes","fotos"].includes(modulo)) {
+    mostrarAreaAdmin();
+    document.getElementById("resultado").innerHTML = "";
+    window.scrollTo({ top:0, behavior:"auto" });
+  }
+  if (modulo === "caballos") irRutaAdminSDU(rutaAdminSDU({vista:"caballos-pendientes"}));
+  return acciones[modulo]();
+}
+
+function rutaAdminSDU(parametros) {
+  const query = new URLSearchParams(parametros).toString();
+  return window.location.pathname + (query ? "?" + query : "");
+}
+function irRutaAdminSDU(url) {
+  if (window.location.pathname + window.location.search === url) return;
+  window.history.pushState({}, "", url);
+}
+function claveBorradorAdminSDU() {
+  const usuario = sesionAdmin?.user?.id;
+  const q = new URLSearchParams(window.location.search);
+  if (!usuario || !["nuevo-caballo","editar-caballo","editar-pendiente"].includes(q.get("vista"))) return null;
+  const identidad = JSON.stringify([q.get("vista"),q.get("id"),q.get("nombre"),q.get("deportivo")]);
+  return "borradorSDU:" + usuario + ":" + identidad;
+}
+function camposBorradorAdminSDU(form) {
+  return [...form.querySelectorAll("input[id], select[id], textarea[id]")].filter(c =>
+    /^(edit|nuevo|nueva)/.test(c.id) && !c.disabled && !c.readOnly &&
+    !["password","file","hidden","button","submit"].includes(c.type));
+}
+function guardarBorradorAdminSDU() {
+  const form = document.querySelector("#resultado [data-sdu-borrador]");
+  const clave = claveBorradorAdminSDU();
+  if (!form || !clave || form.dataset.sduBorrador !== clave || form.dataset.sduModificado !== "1") return;
+  try {
+    const campos = Object.fromEntries(camposBorradorAdminSDU(form).map(c => [c.id,c.value]));
+    sessionStorage.setItem(clave, JSON.stringify(campos));
+  } catch (e) { console.warn("No se pudo conservar el borrador",e); }
+}
+function activarBorradorAdminSDU() {
+  const clave = claveBorradorAdminSDU();
+  const form = document.querySelector("#resultado .modo-edicion");
+  if (!form || !clave) return;
+  form.dataset.sduBorrador = clave;
+  try {
+    const previo = JSON.parse(sessionStorage.getItem(clave) || "null");
+    if (!previo) return;
+    camposBorradorAdminSDU(form).forEach(c => {
+      if (Object.hasOwn(previo,c.id) && typeof previo[c.id] === "string") c.value = previo[c.id];
+    });
+    form.dataset.sduModificado = "1";
+    const aviso = document.createElement("p");
+    aviso.className = "sdu-admin-draft-note";
+    aviso.textContent = "Borrador recuperado. Guardá los cambios para aplicarlos al registro.";
+    form.prepend(aviso);
+  } catch(e) { console.warn("No se pudo recuperar el borrador",e); }
+}
+function borrarBorradorAdminSDU(clave = claveBorradorAdminSDU()) {
+  if (!clave) return;
+  try { sessionStorage.removeItem(clave); } catch(e) {}
+  const form = document.querySelector("#resultado [data-sdu-borrador]");
+  if (form?.dataset.sduBorrador === clave) { delete form.dataset.sduBorrador; delete form.dataset.sduModificado; }
+}
+function cancelarEdicionAdminSDU(nombre) {
+  borrarBorradorAdminSDU();
+  if (nombre && nombre.trim()) abrirCaballoSDU(nombre,true);
+  else abrirPanelAdmin();
+}
+document.addEventListener("input", e => {
+  const form = e.target.closest?.("#resultado [data-sdu-borrador]");
+  if (!form) return;
+  form.dataset.sduModificado = "1";
+  guardarBorradorAdminSDU();
+});
+document.addEventListener("change", e => {
+  const form = e.target.closest?.("#resultado [data-sdu-borrador]");
+  if (!form) return;
+  form.dataset.sduModificado = "1";
+  guardarBorradorAdminSDU();
+});
+document.addEventListener("click", e => {
+  if (e.target.closest?.("#resultado [data-sdu-borrador]")) queueMicrotask(guardarBorradorAdminSDU);
+});
+window.addEventListener("pagehide", guardarBorradorAdminSDU);
+
+function actualizarResumenAdminSDU(id, cantidad) {
+  const tarjeta = document.querySelector('[data-resumen-contador="' + id + '"]');
+  if (tarjeta) tarjeta.textContent = cantidad;
+}
+
     let ultimaBusquedaCaballos = "";
     let abrirCaballoDirecto = false;
     let origenFichaCaballo = "";
@@ -1851,11 +2064,11 @@ function urlCaballoSDU(nombre) {
   );
 }
 
-function urlBusquedaCaballosSDU(nombre) {
+function urlBusquedaCaballosSDU(nombre, tipo = "coincidencia") {
   return (
     window.location.pathname +
     "?buscar=" +
-    encodeURIComponent(String(nombre || "").trim())
+    encodeURIComponent(String(nombre || "").trim()) + "&tipo=" + encodeURIComponent(tipo)
   );
 }
 
@@ -1873,6 +2086,8 @@ function urlPersonaSDU(texto) {
 ---------------------------------------------------------- */
 
 function abrirCaballoSDU(nombre, guardarHistorial = true) {
+  guardarBorradorAdminSDU();
+  marcarModuloAdminSDU("buscar");
   nombre = String(nombre || "").trim();
 
   if (!nombre) return;
@@ -2254,13 +2469,27 @@ async function cargarRutaSDU() {
 
   if (vista === "editar-pendientes" || vista === "editar-pendiente") {
     mostrarAreaAdmin();
-    if (vista === "editar-pendiente" && parametros.get("id")) {
+    if (vista === "editar-pendiente" && /^\d+$/.test(parametros.get("id") || "")) {
       await abrirCaballoPendienteParaEditar(parametros.get("id"));
     } else {
       await verCaballosPendientes();
     }
     return;
   }
+  if (vista === "editar-caballo" && /^\d+$/.test(parametros.get("id") || "")) {
+    mostrarAreaAdmin();
+    await editarCaballo(parametros.get("id"));
+    return;
+  }
+  if (vista === "nuevo-caballo") {
+    mostrarAreaAdmin();
+    const deportivo = parametros.get("deportivo");
+    await registrarCaballoProvisional(encodeURIComponent(parametros.get("nombre") || " "), /^\d+$/.test(deportivo || "") ? Number(deportivo) : null);
+    return;
+  }
+  if (vista === "caballos-pendientes") { mostrarAreaAdmin(); await verCaballosPendientes(); return; }
+  if (vista === "criadores-pendientes") { mostrarAreaAdmin(); await verCriadoresPendientes(); return; }
+  if (vista === "fotos-pendientes") { mostrarAreaAdmin(); await verFotosPendientes(); return; }
 
   if (vista === "buscar-caballo") {
     mostrarBuscadorCaballos();
@@ -2272,6 +2501,7 @@ async function cargarRutaSDU() {
   }
   if (admin === "panel") { abrirPanelAdmin(); return; }
   if (caballo) {
+    marcarModuloAdminSDU("buscar");
 
     const nombre =
       caballo.trim();
@@ -2317,7 +2547,10 @@ if (opcionesBusquedaCaballo) {
 
   if (busqueda) {
 
-    mostrarBuscadorCaballos();
+    mostrarBuscadorCaballos(false);
+    const tipo = parametros.get("tipo") === "comienza" ? "comienza" : "coincidencia";
+    const radio = document.querySelector('input[name="tipoBusquedaCaballo"][value="' + tipo + '"]');
+    if (radio) radio.checked = true;
 
     const input =
       document.getElementById(
@@ -2341,6 +2574,7 @@ if (opcionesBusquedaCaballo) {
   /* ---------- CRIADORES / PROPIETARIOS ---------- */
 
   if (persona) {
+    marcarModuloAdminSDU("personas");
 
     const seccionBuscador =
       document.getElementById(
@@ -2392,12 +2626,11 @@ window.addEventListener("DOMContentLoaded", async () => {
     .replace(/\s+/g, " ")
     .toUpperCase();
 }
-    function mostrarBuscadorCaballos() {
-      window.history.replaceState(
-  { vista: "buscar-caballo" },
-  "",
-  window.location.pathname + "?vista=buscar-caballo"
-);
+    function mostrarBuscadorCaballos(guardarRuta = true) {
+  marcarModuloAdminSDU("buscar");
+  abrirCaballoDirecto = false;
+  origenFichaCaballo = "";
+      if (guardarRuta) irRutaAdminSDU(window.location.pathname + "?vista=buscar-caballo");
   const seccionBuscador = document.getElementById("seccionBuscador");
 const resultado = document.getElementById("resultado");
       const seccionCriadoresPropietarios = document.getElementById("seccionCriadoresPropietarios");
@@ -2429,12 +2662,9 @@ if (opcionesBusquedaCaballo) {
 }
 }
 function mostrarInicio() { abrirPanelAdmin(); }
- function mostrarBusquedaCriadoresPropietarios() {
-   window.history.replaceState(
-  { vista: "criadores" },
-  "",
-  window.location.pathname + "?vista=criadores"
-);
+ function mostrarBusquedaCriadoresPropietarios(guardarRuta = true) {
+  marcarModuloAdminSDU("personas");
+   if (guardarRuta) irRutaAdminSDU(window.location.pathname + "?vista=criadores");
   const seccionBuscador = document.getElementById("seccionBuscador");
   const seccionCriadoresPropietarios = document.getElementById("seccionCriadoresPropietarios");
   const resultado = document.getElementById("resultado");
@@ -2500,14 +2730,7 @@ function mostrarInicio() { abrirPanelAdmin(); }
     resultadoPersona.innerHTML = "<p>Ingresá un criador, número de criador, haras o propietario.</p>";
     return;
   }
-window.history.replaceState(
-  {
-    vista: "persona",
-    persona: texto
-  },
-  "",
-  urlPersonaSDU(texto)
-);
+irRutaAdminSDU(urlPersonaSDU(texto));
   resultadoPersona.innerHTML = "<p>Buscando...</p>";
       const respuestaCriadores = await fetch(
   SUPABASE_URL + "/rest/v1/Criadores?select=*",
@@ -3489,6 +3712,13 @@ function mostrarAccesoAdmin(mensaje = "Ingresá con tu cuenta de administrador p
   sesionAdmin = null;
   const estado = document.getElementById("estadoAccesoAdmin");
   estado.textContent = mensaje;
+  const ingresar = document.createElement("button");
+  ingresar.type = "button";
+  ingresar.className = "sdu-admin-access-button";
+  ingresar.textContent = "Ingresar";
+  ingresar.onclick = abrirLogin;
+  estado.appendChild(ingresar);
+  marcarModuloAdminSDU(null);
   estado.hidden = false;
   document.getElementById("btnLogin").hidden = false;
   document.getElementById("btnPanelAdmin").hidden = true;
@@ -3505,6 +3735,9 @@ function habilitarAdmin(datos) {
   document.getElementById("btnLogin").hidden = true;
   document.getElementById("btnPanelAdmin").hidden = false;
   document.querySelectorAll("[data-admin-nav]").forEach(b => b.hidden = false);
+  if (new URLSearchParams(window.location.search).get("admin") !== "panel" && window.location.search) {
+    actualizarContadorCriadoresPendientes(); actualizarContadorFotosPendientes(); actualizarContadorCaballosPendientes();
+  }
 }
 async function iniciarSesionAdmin(email, password) {
   try {
@@ -3567,16 +3800,13 @@ function abrirAdministradorDeportivosSDU() {
     "Deportivos_del_Uruguay/admin/index.html?seccion=publicaciones";
 }
 
-      function abrirPanelAdmin() {
+      function abrirPanelAdmin(guardarRuta = true) {
+  marcarModuloAdminSDU("panel");
   if (!sesionAdmin || !sesionAdmin.access_token) {
     alert("Tenés que iniciar sesión como administrador.");
     return;
   }
-window.history.replaceState(
-  { admin: "panel" },
-  "",
-  window.location.pathname + "?admin=panel"
-);
+if (guardarRuta) irRutaAdminSDU(window.location.pathname + "?admin=panel");
         ocultarOpcionesBusquedaCaballo();
         
   const resultado = document.getElementById("resultado");
@@ -3596,64 +3826,23 @@ if (seccionCriadoresPropietarios) {
   seccionCriadoresPropietarios.style.display = "none";
 }
   resultado.innerHTML = `
-    <div class="panel-admin">
-
-      <h2>Panel administrador</h2>
-
-      <div class="panel-admin-opciones">
-
-        <button onclick="nuevoCaballoDesdePanel()">
-          Nuevo caballo
-        </button>
-
-        <button onclick="abrirEdicionPendientes()">
-  Editar caballos pendientes
-</button>
-
-        <button disabled title="Esta función no está incluida en el código original">
-          Criadores
-        </button>
-        <button onclick="verCriadoresPendientes()">
-  Criadores pendientes
-  <span id="contadorCriadoresPendientes" class="contador-pendiente">0</span>
-</button>
-
-<button onclick="verCaballosPendientes()">
-  Caballos pendientes
-  <span id="contadorCaballosPendientes" class="contador-pendiente">0</span>
-</button>
-
-<button onclick="verFotosPendientes()">
-  Fotos pendientes
-  <span id="contadorFotosPendientes" class="contador-pendiente">0</span>
-</button>
-
-        <button disabled title="Esta función no está incluida en el código original">
-          Propietarios
-        </button>
-<button
-  type="button"
-  onclick="window.location.href='favoritos-admin.html'"
->
-  ★ Administrar Favoritos
-</button>
-
-<button
-  type="button"
-  onclick="window.location.href='padrillos/padrillos.html?admin=1'"
->
-  🐎 Administrar Padrillos
-</button>
-
-<button
-  type="button"
-  onclick="abrirAdministradorDeportivosSDU()"
->
-  Administrar Deportivos
-</button>
-
+    <div class="sdu-admin-dashboard">
+      <div class="sdu-admin-intro">
+        <div><p>Administración SDU</p><h1>Panel de control</h1></div>
+        <a class="sdu-admin-action"  href="administracion/sangres-del-uruguay-admin.html?vista=nuevo-caballo" onclick="return seguirEnlaceAdminSDU(event,'nuevo')">+ Nuevo caballo</a>
       </div>
-
+      <div class="sdu-admin-section-title"><h2>Solicitudes pendientes</h2><small>Revisá las solicitudes del registro</small></div>
+      <div class="sdu-admin-pending-grid">
+        <a class="sdu-admin-card"  href="administracion/sangres-del-uruguay-admin.html?vista=caballos-pendientes" onclick="return seguirEnlaceAdminSDU(event,'caballos')"><span class="sdu-admin-card-label">Caballos</span><strong class="sdu-admin-number" data-resumen-contador="contadorCaballosPendientes">—</strong><span class="sdu-admin-card-link">Ver solicitudes →</span></a>
+        <a class="sdu-admin-card"  href="administracion/sangres-del-uruguay-admin.html?vista=criadores-pendientes" onclick="return seguirEnlaceAdminSDU(event,'criadores-pendientes')"><span class="sdu-admin-card-label">Criadores</span><strong class="sdu-admin-number" data-resumen-contador="contadorCriadoresPendientes">—</strong><span class="sdu-admin-card-link">Ver solicitudes →</span></a>
+        <a class="sdu-admin-card"  href="administracion/sangres-del-uruguay-admin.html?vista=fotos-pendientes" onclick="return seguirEnlaceAdminSDU(event,'fotos')"><span class="sdu-admin-card-label">Fotografías</span><strong class="sdu-admin-number" data-resumen-contador="contadorFotosPendientes">—</strong><span class="sdu-admin-card-link">Ver solicitudes →</span></a>
+      </div>
+      <div class="sdu-admin-section-title"><h2>Módulos de Sangres del Uruguay</h2></div>
+      <div class="sdu-admin-module-list">
+        <a class="sdu-admin-card"  href="favoritos-admin.html" onclick="return seguirEnlaceAdminSDU(event,'favoritos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg><span>Favoritos</span><span class="sdu-admin-card-link">Administrar →</span></a>
+        <a class="sdu-admin-card"  href="padrillos/padrillos.html?admin=1" onclick="return seguirEnlaceAdminSDU(event,'padrillos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3c0 9 12 9 12 18M18 3c0 9-12 9-12 18M8 6h8M8 18h8M10 10h4M10 14h4"/></svg><span>Padrillos</span><span class="sdu-admin-card-link">Administrar →</span></a>
+        <a class="sdu-admin-card"  href="Deportivos_del_Uruguay/admin/index.html?seccion=publicaciones" onclick="return seguirEnlaceAdminSDU(event,'deportivos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Deportivos del Uruguay</span><span class="sdu-admin-card-link">Administrar →</span></a>
+      </div>
     </div>
   `;
 
@@ -3689,6 +3878,7 @@ if (seccionCriadoresPropietarios) {
   const solicitudes = await respuesta.json();
 
   contador.textContent = solicitudes.length;
+  actualizarResumenAdminSDU("contadorFotosPendientes", solicitudes.length);
 
   contador.style.display =
     solicitudes.length > 0 ? "inline-flex" : "none";
@@ -3703,6 +3893,10 @@ async function verFotosPendientes() {
     alert("Tenés que ingresar como administrador.");
     return;
   }
+  mostrarAreaAdmin();
+  marcarModuloAdminSDU("fotos");
+  irRutaAdminSDU(rutaAdminSDU({vista:"fotos-pendientes"}));
+
 
   const resultado = document.getElementById("resultado");
 
@@ -3977,18 +4171,14 @@ async function rechazarFotoPendiente(idSolicitud) {
   const solicitudes = await respuesta.json();
 
   contador.textContent = solicitudes.length;
+  actualizarResumenAdminSDU("contadorCaballosPendientes", solicitudes.length);
 
   contador.style.display =
     solicitudes.length > 0 ? "inline-flex" : "none";
 }
     function abrirEdicionPendientes() {
-  const url = new URL(window.location.href);
-
-  url.search = "";
-  url.searchParams.set("vista", "editar-pendientes");
-
-  history.pushState({}, "", url);
-
+  guardarBorradorAdminSDU();
+  irRutaAdminSDU(rutaAdminSDU({vista:"editar-pendientes"}));
   verCaballosPendientes();
 }
     async function verCaballosPendientes() {
@@ -3999,6 +4189,10 @@ async function rechazarFotoPendiente(idSolicitud) {
     alert("Tenés que iniciar sesión como administrador.");
     return;
   }
+  mostrarAreaAdmin();
+  marcarModuloAdminSDU(new URLSearchParams(window.location.search).get("vista") === "editar-pendientes" ? "editar" : "caballos");
+  if (new URLSearchParams(window.location.search).get("vista") !== "editar-pendientes") irRutaAdminSDU(rutaAdminSDU({vista:"caballos-pendientes"}));
+
 
   const resultado = document.getElementById("resultado");
 
@@ -4085,6 +4279,7 @@ async function rechazarFotoPendiente(idSolicitud) {
   }
 
   alert("Caballo rechazado correctamente.");
+  await actualizarContadorCaballosPendientes();
   verCaballosPendientes();
 }
     async function aprobarCaballoPendiente(id) {
@@ -4266,6 +4461,7 @@ encodeURIComponent(normalizarTexto(solicitud.Propietario)) +
   }
 
   alert("Caballo aprobado y registrado correctamente.");
+  await actualizarContadorCaballosPendientes();
   verCaballosPendientes();
 }
     async function actualizarContadorCriadoresPendientes() {
@@ -4291,6 +4487,7 @@ encodeURIComponent(normalizarTexto(solicitud.Propietario)) +
   const solicitudes = await respuesta.json();
 
   contador.textContent = solicitudes.length;
+  actualizarResumenAdminSDU("contadorCriadoresPendientes", solicitudes.length);
 
   contador.style.display =
     solicitudes.length > 0 ? "inline-flex" : "none";
@@ -4300,6 +4497,10 @@ encodeURIComponent(normalizarTexto(solicitud.Propietario)) +
     alert("Tenés que iniciar sesión como administrador.");
     return;
   }
+  mostrarAreaAdmin();
+  marcarModuloAdminSDU("criadores-pendientes");
+  irRutaAdminSDU(rutaAdminSDU({vista:"criadores-pendientes"}));
+
 
   const respuesta = await fetch(
     SUPABASE_URL + "/rest/v1/SolicitudesCriadores?select=*&Estado=eq.pendiente&order=created_at.desc",
@@ -4539,6 +4740,14 @@ async function editarCaballo(id) {
     alert("Tenés que iniciar sesión como administrador.");
     return;
   }
+  guardarBorradorAdminSDU();
+  irRutaAdminSDU(rutaAdminSDU({vista:"editar-caballo",id:String(id)}));
+  const rutaFormulario = window.location.pathname + window.location.search;
+  mostrarAreaAdmin();
+  marcarModuloAdminSDU("buscar");
+  const resultado = document.getElementById("resultado");
+  resultado.innerHTML = "<p>Cargando caballo...</p>";
+
 
   const respuesta = await fetch(
     SUPABASE_URL +
@@ -4587,6 +4796,7 @@ if (caballo["Propietario ID"]) {
     propietarioActual = propietarios[0].Nombre || "";
   }
 }
+  if (window.location.pathname + window.location.search !== rutaFormulario) return;
   resultado.innerHTML = `
     <div class="ficha-caballo modo-edicion">
 
@@ -4826,7 +5036,7 @@ if (caballo["Propietario ID"]) {
           Guardar cambios
         </button>
 
-        <button onclick="buscarCaballo()">
+        <button onclick="cancelarEdicionAdminSDU(decodeURIComponent('${encodeURIComponent(caballo.Nombre || "").replaceAll("'","%27")}'))">
           Cancelar
         </button>
       </div>
@@ -4852,6 +5062,7 @@ activarSugerenciasCampoPedigree("editAbuelaMaterna", "H");
   nombrePedigree.addEventListener("input", function () {
     nombrePrincipal.value = nombrePedigree.value;
   });
+  activarBorradorAdminSDU();
 }
    async function abrirCaballoPendienteParaEditar(id) {
      ocultarOpcionesBusquedaCaballo();
@@ -4859,14 +5070,11 @@ activarSugerenciasCampoPedigree("editAbuelaMaterna", "H");
     alert("Tenés que iniciar sesión como administrador.");
     return;
   }
-
-  const url = new URL(window.location.href);
-  url.search = "";
-  url.searchParams.set("vista", "editar-pendiente");
-  url.searchParams.set("id", id);
-
-  history.pushState({}, "", url);
-
+  guardarBorradorAdminSDU();
+  irRutaAdminSDU(rutaAdminSDU({vista:"editar-pendiente",id:String(id)}));
+  const rutaFormulario = window.location.pathname + window.location.search;
+  mostrarAreaAdmin();
+  marcarModuloAdminSDU("editar");
   const resultado = document.getElementById("resultado");
 
   if (!resultado) return;
@@ -4908,6 +5116,7 @@ activarSugerenciasCampoPedigree("editAbuelaMaterna", "H");
   const resultado = document.getElementById("resultado");
   if (!resultado) return;
 
+  if (window.location.pathname + window.location.search !== rutaFormulario) return;
   resultado.innerHTML = `
     <div class="ficha-caballo modo-edicion">
 
@@ -5218,10 +5427,13 @@ activarSugerenciasCampoPedigree("editAbuelaMaterna", "H");
       }
     );
   }
+  activarBorradorAdminSDU();
 }
 
 
 async function guardarCambiosCaballoPendiente(id) {
+  const claveGuardada = claveBorradorAdminSDU();
+  const rutaGuardada = window.location.pathname + window.location.search;
   if (!sesionAdmin || !sesionAdmin.access_token) {
     alert("La sesión de administrador no está activa.");
     return;
@@ -5379,11 +5591,12 @@ async function guardarCambiosCaballoPendiente(id) {
     return;
   }
 
+  borrarBorradorAdminSDU(claveGuardada);
   alert(
     "Cambios guardados. El caballo sigue pendiente."
   );
 
-  abrirCaballoPendienteParaEditar(id);
+  if (window.location.pathname + window.location.search === rutaGuardada) abrirCaballoPendienteParaEditar(id);
 }
     
 async function buscarSugerenciasPedigree(texto) {
@@ -5732,6 +5945,8 @@ const sugerencias = await buscarSugerenciasAncestros(texto, sexoPermitido);
   });
 }
     async function guardarCambiosCaballo(id) {
+  const claveGuardada = claveBorradorAdminSDU();
+  const rutaGuardada = window.location.pathname + window.location.search;
   if (!sesionAdmin || !sesionAdmin.access_token) {
     alert("La sesión de administrador no está activa.");
     return;
@@ -5864,15 +6079,27 @@ bisabuela_mm: bisabuelaMM || null
     return;
   }
 
-  document.getElementById("nombreCaballo").value = nombre;
+  borrarBorradorAdminSDU(claveGuardada);
   alert("Cambios guardados.");
-  buscarCaballo();
+  if (window.location.pathname + window.location.search === rutaGuardada) abrirCaballoSDU(nombre,true);
 }
 async function registrarCaballoProvisional(nombreCodificado, caballoDeportivoId = null) {
   if (!sesionAdmin || !sesionAdmin.access_token) {
     alert("Tenés que iniciar sesión como administrador.");
     return;
   }
+  guardarBorradorAdminSDU();
+  const datosRuta = {vista:"nuevo-caballo"};
+  const nombreRuta = decodeURIComponent(nombreCodificado).trim();
+  if (nombreRuta) datosRuta.nombre = nombreRuta;
+  if (caballoDeportivoId != null) datosRuta.deportivo = String(caballoDeportivoId);
+  irRutaAdminSDU(rutaAdminSDU(datosRuta));
+  const rutaFormulario = window.location.pathname + window.location.search;
+  mostrarAreaAdmin();
+  marcarModuloAdminSDU("nuevo");
+  const resultado = document.getElementById("resultado");
+  resultado.innerHTML = "<p>Cargando formulario...</p>";
+
 
   const nombre = decodeURIComponent(nombreCodificado);
 window.caballoDeportivoIdRegistro =
@@ -5960,6 +6187,7 @@ const urlHijos =
     }
   }
 
+  if (window.location.pathname + window.location.search !== rutaFormulario) return;
   resultado.innerHTML = `
     <div class="ficha-caballo modo-edicion">
 
@@ -6138,7 +6366,7 @@ const urlHijos =
           Guardar caballo
         </button>
 
-        <button onclick="buscarCaballo()">
+        <button onclick="cancelarEdicionAdminSDU(decodeURIComponent('${encodeURIComponent(nombre.trim()).replaceAll("'","%27")}'))">
           Cancelar
         </button>
       </div>
@@ -6172,10 +6400,13 @@ activarCampoPedigreePublico("nuevaBisabuelaMM", "H");
   nombrePedigree.addEventListener("input", function () {
     nombreArriba.value = nombrePedigree.value;
   });
+  activarBorradorAdminSDU();
 }
 
 
 async function guardarCaballoNuevo() {
+  const claveGuardada = claveBorradorAdminSDU();
+  const rutaGuardada = window.location.pathname + window.location.search;
 
 const caballoDeportivoIdRegistro =
   Number(
@@ -6571,11 +6802,9 @@ Raza:
     return;
   }
 
+  borrarBorradorAdminSDU(claveGuardada);
   alert("Caballo registrado correctamente.");
-
-  document.getElementById("nombreCaballo").value = nombre;
-
-  buscarCaballo();
+  if (window.location.pathname + window.location.search === rutaGuardada) abrirCaballoSDU(nombre,true);
 }
 function generarPDF() {
   const elemento = document.getElementById("resultado");
@@ -7165,27 +7394,13 @@ async function buscarCaballo() {
     .value
     .trim();
 
+const tipoBusqueda = document.querySelector('input[name="tipoBusquedaCaballo"]:checked')?.value || "coincidencia";
 if (!abrirCaballoDirecto) {
-
   ultimaBusquedaCaballos = nombre;
-
-  if (nombre) {
-    window.history.replaceState(
-      {
-        vista: "busqueda",
-        buscar: nombre
-      },
-      "",
-      urlBusquedaCaballosSDU(nombre)
-    );
-  }
+  const actual = new URLSearchParams(window.location.search);
+  if (nombre && !(actual.get("buscar") === nombre && (actual.get("tipo") || "coincidencia") === tipoBusqueda)) irRutaAdminSDU(urlBusquedaCaballosSDU(nombre,tipoBusqueda));
 }
   const resultado = document.getElementById("resultado");
-  
-const tipoBusqueda =
-  document.querySelector(
-    'input[name="tipoBusquedaCaballo"]:checked'
-  )?.value || "coincidencia";
   
   if (!nombre) {
     resultado.innerHTML = "<p>Ingresá el nombre de un caballo.</p>";
