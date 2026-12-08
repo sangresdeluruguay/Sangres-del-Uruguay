@@ -1819,7 +1819,52 @@ body { background:#f5f6f8; }
 @media print { .sdu-admin-sidebar,.sdu-admin-topbar,.sdu-admin-overlay { display:none !important; } .sdu-admin-layout {display:block;} .sdu-admin-workspace main {padding:0;max-width:none;} }
 @media(prefers-reduced-motion:reduce) { .sdu-admin-sidebar {transition:none;} }
 
-  </style>
+  
+/* Ficha genealógica: centrar el árbol y su marca de agua sin alterar la edición. */
+#resultado .ficha-caballo:not(.modo-edicion) > .pedigree {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 844px;
+  min-width: 680px;
+  margin: 20px auto 0;
+  padding: 20px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px clamp(12px, 2vw, 28px);
+}
+#resultado .ficha-caballo:not(.modo-edicion) > .pedigree .generacion {
+  min-width: 0;
+}
+#resultado .ficha-caballo:not(.modo-edicion) > .pedigree .pedigree-box {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#resultado .ficha-caballo:not(.modo-edicion) > .pedigree .pedigree-watermark {
+  left: 50% !important;
+  top: 380px !important; /* Centro de los 720 px de generaciones + 20 px de margen interno. */
+  transform: translate(-50%, -50%) !important;
+}
+#resultado .ficha-caballo:not(.modo-edicion) > .pedigree .pedigree-watermark img {
+  display: block;
+}
+#resultado .ficha-caballo:not(.modo-edicion) > .pedigree .editar-caballo-abajo {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+#resultado .ficha-caballo:not(.modo-edicion) > .ficha-superior-caballo {
+  max-width: 844px;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  padding: 0;
+}
+#resultado .ficha-caballo:not(.modo-edicion) > .ficha-superior-caballo .tabla-ficha {
+  box-sizing: border-box;
+}
+#resultado.modo-pdf .ficha-caballo:not(.modo-edicion) > .pedigree {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#resultado.modo-pdf .pedigree .editar-caballo-abajo { display: none !important; }
+
+</style>
 </head>
 
 <body>
