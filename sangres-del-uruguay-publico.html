@@ -1768,6 +1768,236 @@ margin: 0 -35px 0 35px !important;
  .sdu-public-register { grid-template-columns:1fr; }
 }
 
+
+/* Identidad visual: logos originales y fotografía en búsqueda.
+   Los formularios, fichas, resultados y enlaces conservan su funcionamiento. */
+.sdu-public-card-brand {
+  display:flex; align-items:center; justify-content:center;
+  height:100px; width:100%; min-width:0; border-radius:9px;
+  margin-bottom:4px; overflow:hidden;
+}
+.sdu-public-card-brand img { display:block; height:100%; width:100%; object-fit:contain; }
+.sdu-public-card-brand-favoritos { background:#17233b; }
+.sdu-public-card-brand-favoritos img { width:min(100%,230px); }
+.sdu-public-card-brand-deportivos { background:#032918; }
+.sdu-public-card-brand-deportivos img { width:100px; }
+.sdu-public-card-brand-padrillos { background:#f7f3e9; }
+.sdu-public-card-brand-padrillos .sdu-public-icon { width:42px; height:42px; }
+.sdu-public-footer-logo { display:flex; justify-content:center; align-items:center; margin:28px auto 0; }
+.sdu-public-footer-logo img { display:block; width:155px; max-width:42vw; height:auto; object-fit:contain; }
+
+/* Búsqueda de caballos y personas: la foto completa queda visible detrás
+   del panel. Usamos contain para no recortar el caballo, incluso en celular. */
+body:has(#seccionBuscador[style*="display: block"] > .buscar-fila:not([style*="none"])):has(#seccionBuscador > #opcionesBusquedaCaballo:not([style*="none"])):not(:has(#resultado .ficha-caballo)),
+body:has(#seccionCriadoresPropietarios[style*="display: block"] > .buscar-fila:not([style*="none"])) {
+  isolation:isolate;
+  min-height:100vh;
+  background:#17233b;
+}
+body:has(#seccionBuscador[style*="display: block"] > .buscar-fila:not([style*="none"])):has(#seccionBuscador > #opcionesBusquedaCaballo:not([style*="none"])):not(:has(#resultado .ficha-caballo))::before,
+body:has(#seccionCriadoresPropietarios[style*="display: block"] > .buscar-fila:not([style*="none"]))::before {
+  content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:linear-gradient(rgba(23,35,59,.48),rgba(23,35,59,.55)),url("fondo-inicio-sdu.png") center center / cover no-repeat;
+  filter:blur(14px); transform:scale(1.04);
+}
+body:has(#seccionBuscador[style*="display: block"] > .buscar-fila:not([style*="none"])):has(#seccionBuscador > #opcionesBusquedaCaballo:not([style*="none"])):not(:has(#resultado .ficha-caballo))::after,
+body:has(#seccionCriadoresPropietarios[style*="display: block"] > .buscar-fila:not([style*="none"]))::after {
+  content:""; position:fixed; inset:95px 0 0; z-index:-1; pointer-events:none;
+  background:url("fondo-inicio-sdu.png") center center / contain no-repeat;
+}
+#seccionBuscador[style*="display: block"]:has(> .buscar-fila:not([style*="none"])):has(> #opcionesBusquedaCaballo:not([style*="none"])):not(:has(#resultado .ficha-caballo)),
+#seccionCriadoresPropietarios[style*="display: block"]:has(> .buscar-fila:not([style*="none"])) {
+  background:rgba(255,255,255,.94);
+  box-shadow:0 5px 24px rgba(0,0,0,.18);
+  border:1px solid rgba(213,181,107,.55);
+}
+/* Menos altura cuando todavía no hay resultados: lucir la fotografía. */
+#seccionBuscador:has(> #resultado:empty):has(> .buscar-fila:not([style*="none"])),
+#seccionCriadoresPropietarios:has(> #resultadoPersonaCaballos:empty) { padding-top:24px; padding-bottom:22px; }
+#seccionBuscador > #resultado:empty { margin-top:0; }
+
+/* Ficha genealógica: imagen muy tenue fuera de la ficha, sin afectar
+   el fondo del pedigree ni la generación de PDF. */
+body:has(#seccionBuscador[style*="display: block"] #resultado .pedigree) {
+  isolation:isolate; min-height:100vh;
+}
+body:has(#seccionBuscador[style*="display: block"] #resultado .pedigree)::before {
+  content:""; position:fixed; inset:95px 0 0; z-index:-1; pointer-events:none;
+  background:url("fondo-inicio-sdu.png") center center / cover no-repeat; opacity:.12;
+}
+#seccionBuscador:has(#resultado .pedigree) { background:rgba(255,255,255,.96); }
+@media(max-width:700px) {
+  .sdu-public-card-brand { height:88px; }
+  .sdu-public-card-brand-deportivos img { width:88px; }
+  .sdu-public-card-brand-favoritos img { width:min(100%,200px); }
+  .sdu-public-footer-logo { margin-top:20px; }
+  .sdu-public-footer-logo img { width:125px; }
+  body:has(#seccionBuscador[style*="display: block"] > .buscar-fila:not([style*="none"])):has(#seccionBuscador > #opcionesBusquedaCaballo:not([style*="none"])):not(:has(#resultado .ficha-caballo))::after,
+  body:has(#seccionCriadoresPropietarios[style*="display: block"] > .buscar-fila:not([style*="none"]))::after { inset:77px 0 0; background-position:center 72%; }
+  body:has(#seccionBuscador[style*="display: block"] #resultado .pedigree)::before { inset:77px 0 0; }
+}
+
+
+/* Ficha pública: ancho adaptable, bordes completos y pedigree centrado.
+   Solo para fichas de caballos, no modifica el buscador ni los formularios. */
+#sduPublicMain:has(> #seccionBuscador:not([style*="none"]) > #resultado > .ficha-caballo > .ficha-superior-caballo) {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(12px, 2vw, 30px);
+  box-sizing: border-box;
+}
+#seccionBuscador:has(> #resultado > .ficha-caballo > .ficha-superior-caballo) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(16px, 2.5vw, 36px);
+}
+#resultado:has(> .ficha-caballo > .ficha-superior-caballo) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: visible;
+  margin-top: 0;
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .acciones-ficha-superior {
+  justify-content: flex-end;
+}
+#resultado > .ficha-caballo > .ficha-superior-caballo {
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  gap: clamp(12px, 2vw, 24px);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  box-sizing: border-box;
+  margin: 22px auto 28px;
+}
+#resultado .ficha-superior-caballo > *,
+#resultado .ficha-superior-caballo .foto-caballo-img,
+#resultado .ficha-superior-caballo .foto-caballo-vacia,
+#resultado .ficha-superior-caballo .tabla-ficha {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+#resultado .ficha-superior-caballo .tabla-ficha {
+  width: 100%;
+}
+#resultado .ficha-superior-caballo .dato-ficha {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px clamp(8px, 2vw, 28px);
+  padding: 20px 4px;
+  margin: 20px auto 0;
+  overflow: visible;
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree .generacion {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree .pedigree-box {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: normal;
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree .pedigree-box > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree .pedigree-watermark {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) .tabla-resultados-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) .descendencia .tabla-resultados {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+#resultado > .ficha-caballo:has(> .ficha-superior-caballo) .descendencia .tabla-resultados :is(th, td) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@media (min-width: 901px) {
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) .tabla-campana-deportiva {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed !important;
+  }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) .tabla-campana-deportiva :is(th, td) {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    padding: 10px 7px !important;
+  }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) .tabla-campana-deportiva :is(th, td):nth-child(2) { width: 19% !important; }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) .tabla-campana-deportiva :is(th, td):nth-child(5) { width: 20% !important; }
+}
+@media (max-width: 600px) {
+  #sduPublicMain:has(> #seccionBuscador:not([style*="none"]) > #resultado > .ficha-caballo > .ficha-superior-caballo) { padding: 8px; }
+  #seccionBuscador:has(> #resultado > .ficha-caballo > .ficha-superior-caballo) {
+    padding: 16px 9px !important;
+  }
+  #resultado > .ficha-caballo > .ficha-superior-caballo {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px;
+  }
+  #resultado .ficha-superior-caballo .tabla-ficha { width: 100% !important; }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree {
+    gap: 4px;
+    padding: 12px 2px;
+  }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree .pedigree-box {
+    font-size: clamp(9px, 2.2vw, 12px);
+    padding: 5px 3px;
+    min-height: 44px;
+    border-radius: 6px;
+  }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree .generacion.padres { grid-template-rows: repeat(2, 296px); }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree .generacion.abuelos { grid-template-rows: repeat(4, 148px); }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) > .pedigree .generacion.bisabuelos { grid-template-rows: repeat(8, 74px); }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) .resumen-campana {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #resultado > .ficha-caballo:has(> .ficha-superior-caballo) .descendencia .tabla-resultados :is(th, td) { padding: 5px 3px; font-size: 11px; }
+}
+/* El PDF conserva sus reglas de impresión. Las tablas se ajustan al ancho de papel. */
+#resultado.modo-pdf .tabla-campana-deportiva {
+  min-width: 0;
+  width: 100%;
+  table-layout: fixed !important;
+}
+#resultado.modo-pdf .tabla-campana-deportiva :is(th, td) {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  padding: 5px 3px !important;
+  font-size: 10px;
+}
+
 </style>
 </head>
 
@@ -1883,19 +2113,22 @@ margin: 0 -35px 0 35px !important;
     <h2 class="sdu-public-heading">Explorá Sangres del Uruguay</h2>
     <div class="sdu-public-modules">
       <a class="sdu-public-card" href="favoritos.html">
-        <svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2-4.6-4.4 6.3-.9Z"/></svg><strong>Favoritos</strong><small>Competencias, resultados y estadísticas de Raid.</small><span class="sdu-public-card-label">Ver competencias →</span>
+        <div class="sdu-public-card-brand sdu-public-card-brand-favoritos"><img src="logo-favoritos.png" alt="" decoding="async"></div><strong>Favoritos</strong><small>Competencias, resultados y estadísticas de Raid.</small><span class="sdu-public-card-label">Ver competencias →</span>
       </a>
       <a class="sdu-public-card" href="Deportivos_del_Uruguay/index.html">
-        <svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><strong>Deportivos del Uruguay</strong><small>Caballos deportivos a la venta.</small><span class="sdu-public-card-label">Ver ejemplares →</span>
+        <div class="sdu-public-card-brand sdu-public-card-brand-deportivos"><img src="data:image/webp;base64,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" alt="" decoding="async"></div><strong>Deportivos del Uruguay</strong><small>Caballos deportivos a la venta.</small><span class="sdu-public-card-label">Ver ejemplares →</span>
       </a>
       <a class="sdu-public-card" href="padrillos/padrillos.html">
-        <svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3c0 9 12 9 12 18M18 3C18 12 6 12 6 21M7 5h10M7 19h10M9 9h6M9 15h6"/></svg><strong>Padrillos</strong><small>Conocé los padrillos y sus genealogías.</small><span class="sdu-public-card-label">Ver padrillos →</span>
+        <div class="sdu-public-card-brand sdu-public-card-brand-padrillos"><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3c0 9 12 9 12 18M18 3C18 12 6 12 6 21M7 5h10M7 19h10M9 9h6M9 15h6"/></svg></div><strong>Padrillos</strong><small>Conocé los padrillos y sus genealogías.</small><span class="sdu-public-card-label">Ver padrillos →</span>
       </a>
     </div>
     <h2 class="sdu-public-heading sdu-public-registration-title">Registro SDU</h2>
     <div class="sdu-public-register">
       <a href="sangres-del-uruguay-publico.html?registro=caballo"><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/></svg><span>Registrar caballo</span><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
       <a href="sangres-del-uruguay-publico.html?registro=criador"><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Registrarse como criador</span><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <div class="sdu-public-footer-logo">
+      <img src="Photoroom_20260612_064648.png" alt="Caballito dorado de Sangres del Uruguay" decoding="async">
     </div>
   </div>
 </section>
@@ -5278,17 +5511,7 @@ function campanaSoloTitulosSDU(titulos) {
   resultado.innerHTML = `
     <div class="ficha-caballo">
 
-      <div class="acciones-ficha-superior">
-
-        <button
-          type="button"
-          class="boton-volver-resultados"
-          onclick="volverAResultadosBusqueda()"
-        >
-          ← Volver
-        </button>
-
-      </div>
+      
 
       <h2 class="nombre-caballo-ficha">
         ${escapar(nombre)}
@@ -6558,24 +6781,8 @@ if (filaBuscador) filaBuscador.style.display = "none";
     
    resultado.innerHTML = `
   <div class="ficha-caballo">
-${origenFichaCaballo === "criadores" ? `
+${origenFichaCaballo === "criadores" ? "" : `
 <div class="acciones-ficha-superior">
-  <button
-    type="button"
-    class="boton-volver-resultados"
-    onclick="volverACriadoresPropietarios()"
-  >
-    ← Volver
-  </button>
-</div>` : `
-  <div class="acciones-ficha-superior">
-  <button
-    type="button"
-    class="boton-volver-resultados"
-    onclick="volverAResultadosBusqueda()"
-  >
-    ← Volver
-  </button>
 
   <button
     type="button"
