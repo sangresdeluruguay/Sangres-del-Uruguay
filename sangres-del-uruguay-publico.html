@@ -1682,7 +1682,16 @@ margin: 0 -35px 0 35px !important;
 }
 }
  
-  </style>
+  
+/* Títulos nacionales: méritos independientes de las carreras y premios FEU. */
+.estrellas-campeon-sdu { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px; margin:8px auto 12px; color:#b89a36; font-size:25px; line-height:1.15; }
+.estrellas-campeon-sdu span { display:inline-block; }
+.titulos-nacionales-sdu { display:grid; gap:8px; width:100%; max-width:760px; margin:16px auto 22px; box-sizing:border-box; }
+.titulo-nacional-sdu { display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #d5b56b; border-radius:8px; padding:12px 14px; background:#fffdf6; color:#17233b; font-size:15px; font-weight:700; text-align:left; box-sizing:border-box; }
+.titulo-nacional-sdu .estrella-nacional-sdu { color:#b89a36; font-size:21px; line-height:1; flex:none; }
+@media (max-width:600px) { .titulo-nacional-sdu { font-size:13px; padding:10px; } }
+
+</style>
 </head>
 
 <body>
@@ -5143,6 +5152,45 @@ async function buscarCaballosDeportivosNoRegistrados(
     return [];
   }
 }
+
+// Los títulos nacionales se consultan por ID del caballo deportivo en Supabase.
+async function titulosNacionalesSDU(deportivo) {
+  const id = String(deportivo?.id ?? "");
+  if (!/^\d+$/.test(id) || id === "0") return [];
+  try {
+    const respuesta = await fetch(
+      SUPABASE_URL + "/rest/v1/campeonatos_nacionales_sdu" +
+      "?select=anio,categoria&caballo_deportivo_id=eq." + encodeURIComponent(id) +
+      "&order=anio.asc,categoria.asc",
+      { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+        cache: "no-store" }
+    );
+    if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
+    const titulos = await respuesta.json();
+    if (!Array.isArray(titulos)) throw new Error("Respuesta de títulos inválida");
+    return titulos;
+  } catch (error) {
+    console.error("No se pudieron cargar los títulos nacionales:", error);
+    // Si la consulta no está disponible, la ficha y las carreras siguen funcionando.
+    return [];
+  }
+}
+function estrellasNacionalesSDU(titulos) {
+  if (!titulos.length) return "";
+  return `<div class="estrellas-campeon-sdu" role="img" aria-label="${titulos.length} títulos de campeón nacional">${titulos.map(() => '<span aria-hidden="true">★</span>').join("")}</div>`;
+}
+function listaTitulosNacionalesSDU(titulos) {
+  if (!titulos.length) return "";
+  return `<div class="titulos-nacionales-sdu" aria-label="Títulos nacionales">${titulos.map(t => `<div class="titulo-nacional-sdu"><span class="estrella-nacional-sdu" aria-hidden="true">★</span><span>Campeón nacional ${escapar(t.categoria)} ${escapar(t.anio)}</span></div>`).join("")}</div>`;
+}
+function campanaSoloTitulosSDU(titulos) {
+  if (!titulos.length) return "";
+  return `<div class="campana-deportiva" style="margin-top:35px;padding-top:20px;border-top:1px solid #c9a227;">
+    <h3 style="text-align:center;color:#173b6c;">Campaña deportiva</h3>
+    ${listaTitulosNacionalesSDU(titulos)}
+  </div>`;
+}
+
     async function mostrarFichaDeportivaNoRegistrada(caballoDeportivo) {
   if (!caballoDeportivo) return;
 
@@ -5154,10 +5202,8 @@ async function buscarCaballosDeportivosNoRegistrados(
   const nombre =
     caballoDeportivo.nombre_principal || "CABALLO";
 
-  const htmlCampana =
-    await obtenerCampanaDeportiva(
-      caballoDeportivo.id
-    );
+  const titulosNacionales = await titulosNacionalesSDU(caballoDeportivo);
+  const htmlCampana = await obtenerCampanaDeportiva(caballoDeportivo.id, titulosNacionales);
 
 
 
@@ -5179,6 +5225,7 @@ async function buscarCaballosDeportivosNoRegistrados(
       <h2 class="nombre-caballo-ficha">
         ${escapar(nombre)}
       </h2>
+      ${estrellasNacionalesSDU(titulosNacionales)}
 
       <div class="ficha-superior-caballo">
 
@@ -5334,8 +5381,8 @@ async function buscarCaballosDeportivosNoRegistrados(
     </div>
   `;
 }
-    async function obtenerCampanaDeportiva(caballoDeportivoId) {
-  if (!caballoDeportivoId) return "";
+    async function obtenerCampanaDeportiva(caballoDeportivoId, titulosNacionales = []) {
+  if (!caballoDeportivoId) return campanaSoloTitulosSDU(titulosNacionales);
 
   try {
     const headers = {
@@ -5358,14 +5405,14 @@ async function buscarCaballosDeportivosNoRegistrados(
         "Error cargando participaciones:",
         await respuestaParticipantes.text()
       );
-      return "";
+      return campanaSoloTitulosSDU(titulosNacionales);
     }
 
     const participantes = await respuestaParticipantes.json();
 
     // Si nunca corrió, NO mostramos campaña deportiva
     if (!participantes.length) {
-      return "";
+      return campanaSoloTitulosSDU(titulosNacionales);
     }
 
     const idsParticipantes = participantes.map(p => p.id);
@@ -5446,7 +5493,7 @@ async function buscarCaballosDeportivosNoRegistrados(
       });
 
     if (!carreras.length) {
-      return "";
+      return campanaSoloTitulosSDU(titulosNacionales);
     }
 
     // 5. Resumen
@@ -5477,6 +5524,8 @@ async function buscarCaballosDeportivosNoRegistrados(
         <h3 style="text-align:center; color:#173b6c;">
           Campaña deportiva
         </h3>
+
+        ${listaTitulosNacionalesSDU(titulosNacionales)}
 
       <div class="resumen-campana">
 
@@ -5614,7 +5663,7 @@ async function buscarCaballosDeportivosNoRegistrados(
       error
     );
 
-    return "";
+    return campanaSoloTitulosSDU(titulosNacionales);
   }
 }
     
@@ -6419,9 +6468,10 @@ if (caballoDeportivo) {
   aliasDeportivos[0] ||
   null;
     
+    const titulosNacionales = await titulosNacionalesSDU(caballoDeportivo);
     const htmlCampanaDeportiva =
   caballoDeportivo
-    ? await obtenerCampanaDeportiva(caballoDeportivo.id)
+    ? await obtenerCampanaDeportiva(caballoDeportivo.id, titulosNacionales)
     : "";
     
 function nodo(nombre, tipo) {
@@ -6477,6 +6527,7 @@ ${origenFichaCaballo === "criadores" ? `
     caballo.Nombre
   )}
 </h2>
+${estrellasNacionalesSDU(titulosNacionales)}
 
 ${
   (
