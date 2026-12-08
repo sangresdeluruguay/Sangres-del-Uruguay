@@ -1691,103 +1691,130 @@ margin: 0 -35px 0 35px !important;
 .titulo-nacional-sdu .estrella-nacional-sdu { color:#b89a36; font-size:21px; line-height:1; flex:none; }
 @media (max-width:600px) { .titulo-nacional-sdu { font-size:13px; padding:10px; } }
 
+
+/* ==========================================================
+   PORTADA PÚBLICA · SDU
+   La fotografía, las consultas y los formularios originales se conservan.
+========================================================== */
+.sdu-public-header, .sdu-public-header *, .sdu-public-home *, .sdu-public-search-tabs * { box-sizing:border-box; }
+.sdu-public-header { position:relative; z-index:1100; background:#17233b; color:#fff; border-bottom:1px solid #d5b56b; }
+.sdu-public-header-inner { max-width:1260px; min-height:94px; margin:auto; padding:13px 28px; display:flex; align-items:center; justify-content:space-between; gap:22px; }
+.sdu-public-brand { display:flex; align-items:center; gap:15px; text-decoration:none; color:#fff; min-width:0; }
+.sdu-public-brand img { width:66px; height:66px; object-fit:contain; flex:none; }
+.sdu-public-brand-title { margin:0; display:block; font-size:clamp(19px,2.5vw,30px); font-weight:700; line-height:1.12; }
+.sdu-public-brand-sub { display:block; color:#d5b56b; margin-top:6px; font-size:12px; letter-spacing:.025em; }
+.sdu-public-nav { display:flex; align-items:center; gap:25px; flex:none; }
+.sdu-public-nav > a { display:inline-flex; align-items:center; gap:7px; padding:10px 2px; color:white; text-decoration:none; font-size:15px; font-weight:700; border-bottom:2px solid transparent; }
+.sdu-public-nav > a:hover,.sdu-public-nav > a[aria-current="page"] { color:#e6c779; border-bottom-color:#d5b56b; }
+.sdu-public-icon { width:22px; height:22px; flex:none; display:inline-block; vertical-align:middle; }
+.sdu-public-menu-button { display:grid; place-items:center; background:transparent; border:1px solid #b89a56; width:44px; height:44px; color:#fff; border-radius:9px; cursor:pointer; padding:0; }
+.sdu-public-menu-button:hover,.sdu-public-menu-button[aria-expanded="true"] { color:#e6c779; background:#26344e; }
+.sdu-public-menu-wrap { position:relative; }
+.sdu-public-menu { position:absolute; right:0; top:calc(100% + 12px); width:min(310px,calc(100vw - 28px)); max-height:calc(100dvh - 100px); overflow-y:auto; padding:10px; border:1px solid #d5b56b; border-radius:12px; background:#17233b; color:#fff; box-shadow:0 12px 28px #0004; z-index:1101; }
+.sdu-public-menu[hidden] { display:none !important; }
+.sdu-public-menu a { display:flex; align-items:center; gap:10px; padding:11px 12px; color:#fff; font-size:14px; text-decoration:none; border-radius:7px; font-weight:600; }
+.sdu-public-menu a:hover { background:#273650; color:#e6c779; }
+.sdu-public-menu-label { display:block; font-size:10px; font-weight:700; letter-spacing:.12em; color:#d5b56b; padding:12px 12px 6px; }
+.sdu-public-menu-label:not(:first-child) { border-top:1px solid #ffffff24; margin-top:6px; }
+.sdu-public-header a:focus-visible,.sdu-public-menu-button:focus-visible,.sdu-public-home a:focus-visible,.sdu-public-search-tabs a:focus-visible { outline:3px solid #c9a227; outline-offset:3px; }
+#sduPublicMain:has(> #seccionBuscador[style*="none"]):has(> #seccionCriadoresPropietarios[style*="none"]) { width:100%; max-width:none; padding:0 !important; }
+#seccionBuscador:not([style*="none"]) ~ #sduPublicHome,
+#seccionCriadoresPropietarios:not([style*="none"]) ~ #sduPublicHome { display:none; }
+.sdu-public-hero { width:100%; height:460px; background:url("fondo-inicio-sdu.png") center 18% / cover no-repeat; }
+.sdu-public-home-content { max-width:1180px; margin:0 auto; padding:30px 24px 42px; }
+.sdu-public-heading { margin:0 0 17px; font-size:21px; color:#17233b; text-align:left; }
+.sdu-public-modules { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.sdu-public-card { display:flex; flex-direction:column; align-items:flex-start; gap:10px; min-height:154px; padding:22px; border:1px solid #dfdfd8; border-radius:13px; background:#fff; text-decoration:none; color:#17233b; box-shadow:0 3px 12px #17233b08; }
+.sdu-public-card:hover { border-color:#b89a56; background:#fffdf7; }
+.sdu-public-card .sdu-public-icon { color:#a48230; width:27px; height:27px; }
+.sdu-public-card strong { font-size:19px; line-height:1.2; }
+.sdu-public-card small { font-size:13px; color:#576276; line-height:1.4; }
+.sdu-public-card-label { margin-top:auto; font-size:12px; color:#725615; font-weight:700; }
+.sdu-public-register { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:16px; }
+.sdu-public-register a { display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid #d5b56b; border-radius:12px; background:#17233b; color:#fff; text-decoration:none; padding:20px; font-weight:700; font-size:16px; }
+.sdu-public-register a:hover { background:#26344e; color:#e6c779; }
+.sdu-public-register .sdu-public-icon { color:#d5b56b; }
+.sdu-public-registration-title { margin-top:30px; }
+.sdu-public-search-tabs { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+.sdu-public-search-tabs a { padding:10px 16px; border:1px solid #d6dce5; border-radius:8px; background:#fff; text-decoration:none; color:#17233b; font-size:13px; font-weight:700; }
+.sdu-public-search-tabs a[aria-current="page"] { background:#17233b; border-color:#17233b; color:#fff; }
+.buscador:has(> .buscar-fila[style*="none"]) > .sdu-public-search-tabs,
+#seccionBuscador:has(> #opcionesBusquedaCaballo[style*="none"]) > .sdu-public-search-tabs { display:none; }
+@media(max-width:700px) {
+ .sdu-public-header-inner { min-height:76px; padding:10px 14px; gap:12px; }
+ .sdu-public-brand { gap:8px; }
+ .sdu-public-brand img { width:43px; height:52px; }
+ .sdu-public-brand-title { font-size:18px; }
+ .sdu-public-brand-sub { font-size:10px; }
+ .sdu-public-nav { gap:13px; }
+ .sdu-public-nav > a { font-size:13px; }
+ .sdu-public-nav > a .sdu-public-icon { display:none; }
+ .sdu-public-menu-button { width:38px; height:38px; }
+ .sdu-public-hero { height:clamp(260px,56vw,380px); }
+ .sdu-public-home-content { padding:23px 16px 32px; }
+ .sdu-public-modules { grid-template-columns:1fr; gap:10px; }
+ .sdu-public-card { min-height:0; padding:16px; gap:6px; }
+ .sdu-public-card strong { font-size:17px; }
+ .sdu-public-card-label { margin-top:6px; }
+ .sdu-public-register { gap:10px; }
+ .sdu-public-register a { padding:15px 12px; font-size:14px; }
+}
+@media(max-width:420px) {
+ .sdu-public-brand img { width:34px; height:42px; }
+ .sdu-public-brand-title { font-size:15px; }
+ .sdu-public-brand-sub { display:none; }
+ .sdu-public-nav { gap:9px; }
+ .sdu-public-header-inner { padding:10px; gap:8px; }
+ .sdu-public-register { grid-template-columns:1fr; }
+}
+
 </style>
 </head>
 
 <body>
 
-  <header>
-  <img
-    src="Photoroom_20260816_214628.PNG"
-    alt="SdU"
-    class="header-logo-sdu"
-  >
 
-  <h1>Sangres del Uruguay</h1>
-    <button
-  type="button"
-  class="menu-mobile-sdu"
-  onclick="toggleMenuMobile()"
->
-  &#9776;
-</button>
-  <p>Registro y genealogía equina</p>
-    <nav class="menu-principal">
-  <button type="button" onclick="mostrarInicio(); cerrarMenuMobile()">Inicio</button>
-  <button type="button" onclick="mostrarBuscadorCaballos(); cerrarMenuMobile()">🔍 Buscar caballo</button>
-  <button type="button" onclick="mostrarBusquedaCriadoresPropietarios(); cerrarMenuMobile()">Criadores / Propietarios</button>
-      <button
-  type="button"
-  onclick="window.location.href='padrillos/padrillos.html'"
->
-  Padrillos
-</button>
-
-      
-<button
-  type="button"
-  onclick="window.location.href='Deportivos_del_Uruguay/index.html'"
->
-  Deportivos del Uruguay
-</button>
-
-<button
-  type="button"
-  onclick="window.location.href='favoritos.html'"
->
-  Favoritos
-</button>
- <button type="button" onclick="mostrarSobreSDU(); cerrarMenuMobile();">Sobre SDU</button>
-  <div class="contacto-menu">
-  <button
-    type="button"
-    class="contacto-boton"
-    onclick="toggleContactoMenu(event)"
-  >
-    Contacto
-  </button>
-
-  <div class="contacto-opciones">
-    <a
-      href="https://wa.me/59891909423"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      WhatsApp
+<div class="sdu-public-header" role="banner">
+  <div class="sdu-public-header-inner">
+    <a class="sdu-public-brand" href="sangres-del-uruguay-publico.html" aria-label="Sangres del Uruguay, inicio">
+      <img src="Photoroom_20260816_214628.PNG" alt="">
+      <div><h1 class="sdu-public-brand-title">Sangres del Uruguay</h1>
+        <span class="sdu-public-brand-sub">Registro y genealogía equina</span></div>
     </a>
-
-    <a
-      href="https://www.instagram.com/sangresdeluruguay?stkn=aWhtMjQ1OTRuanNs"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Instagram
-    </a>
-
-    <a
-      href="https://www.facebook.com/share/1EwYv497c6/?mibextid=wwXIfr"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Facebook
-    </a>
+    <nav class="sdu-public-nav" aria-label="Navegación principal">
+      <a id="sduPublicNavInicio" href="sangres-del-uruguay-publico.html">Inicio</a>
+      <a id="sduPublicNavBuscar" href="sangres-del-uruguay-publico.html?vista=buscar-caballo"><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Buscar</a>
+      <div class="sdu-public-menu-wrap" id="sduPublicMenuWrap">
+        <button type="button" class="sdu-public-menu-button" id="sduPublicMenuButton" aria-label="Abrir menú" aria-controls="sduPublicMenu" aria-expanded="false" onclick="toggleMenuMobile()"><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="sdu-public-menu" id="sduPublicMenu" hidden>
+          <span class="sdu-public-menu-label">Explorar</span>
+          <a href="sangres-del-uruguay-publico.html?vista=buscar-caballo">Buscar caballo</a>
+          <a href="sangres-del-uruguay-publico.html?vista=criadores">Buscar criadores / propietarios</a>
+          <a href="favoritos.html">Favoritos</a>
+          <a href="Deportivos_del_Uruguay/index.html">Deportivos del Uruguay</a>
+          <a href="padrillos/padrillos.html">Padrillos</a>
+          <span class="sdu-public-menu-label">Registro</span>
+          <a href="sangres-del-uruguay-publico.html?registro=caballo">Registrar caballo</a>
+          <a href="sangres-del-uruguay-publico.html?registro=criador">Registrarse como criador</a>
+          <span class="sdu-public-menu-label">Sangres del Uruguay</span>
+          <a href="sangres-del-uruguay-publico.html?vista=sobre-sdu">Sobre SDU</a>
+          <span class="sdu-public-menu-label">Contacto</span>
+          <a href="https://wa.me/59891909423" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a href="https://www.instagram.com/sangresdeluruguay?stkn=aWhtMjQ1OTRuanNs" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.facebook.com/share/1EwYv497c6/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <span class="sdu-public-menu-label">Acceso</span>
+          <a href="administracion/sangres-del-uruguay-admin.html?admin=panel"><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg> Ingresar</a>
+        </div>
+      </div>
+    </nav>
   </div>
 </div>
-      <button
-  type="button"
-  class="login-mobile-sdu"
-  onclick="window.location.href='administracion/sangres-del-uruguay-admin.html'"
->
-  Ingresar
-</button>
-</nav>
-    <button id="btnLogin" onclick="window.location.href='administracion/sangres-del-uruguay-admin.html'">Administrador</button>
-</header>
-<section class="portada-foto">
-
-  <main>
-
+<main id="sduPublicMain">
    <section class="buscador" id="seccionBuscador" style="display:none;">
+<div class="sdu-public-search-tabs" aria-label="Tipo de búsqueda">
+  <a href="sangres-del-uruguay-publico.html?vista=buscar-caballo" aria-current="page">Caballos</a>
+  <a href="sangres-del-uruguay-publico.html?vista=criadores" >Criadores / propietarios</a>
+</div>
      
 
       <div class="buscar-fila">
@@ -1831,6 +1858,10 @@ margin: 0 -35px 0 35px !important;
     </section>
     
     <section class="buscador" id="seccionCriadoresPropietarios" style="display:none;">
+<div class="sdu-public-search-tabs" aria-label="Tipo de búsqueda">
+  <a href="sangres-del-uruguay-publico.html?vista=buscar-caballo" >Caballos</a>
+  <a href="sangres-del-uruguay-publico.html?vista=criadores" aria-current="page">Criadores / propietarios</a>
+</div>
 
   <div class="buscar-fila">
     <input
@@ -1845,38 +1876,31 @@ margin: 0 -35px 0 35px !important;
 
 </section>
     
- <div class="acciones-registro">
-  <button type="button" class="tarjeta-registro" onclick="abrirRegistroCaballo()">
-    Registrar caballo
-  </button>
 
- <button type="button" class="tarjeta-registro" onclick="abrirRegistroCriador()">
-    Registrarse como criador
-  </button>
-</div>
-    <div class="logos-inicio">
+<section class="sdu-public-home" id="sduPublicHome" aria-label="Inicio de Sangres del Uruguay">
+  <div class="sdu-public-hero" role="img" aria-label="Fotografía de portada de Sangres del Uruguay"></div>
+  <div class="sdu-public-home-content">
+    <h2 class="sdu-public-heading">Explorá Sangres del Uruguay</h2>
+    <div class="sdu-public-modules">
+      <a class="sdu-public-card" href="favoritos.html">
+        <svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2-4.6-4.4 6.3-.9Z"/></svg><strong>Favoritos</strong><small>Competencias, resultados y estadísticas de Raid.</small><span class="sdu-public-card-label">Ver competencias →</span>
+      </a>
+      <a class="sdu-public-card" href="Deportivos_del_Uruguay/index.html">
+        <svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></svg><strong>Deportivos del Uruguay</strong><small>Caballos deportivos a la venta.</small><span class="sdu-public-card-label">Ver ejemplares →</span>
+      </a>
+      <a class="sdu-public-card" href="padrillos/padrillos.html">
+        <svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3c0 9 12 9 12 18M18 3C18 12 6 12 6 21M7 5h10M7 19h10M9 9h6M9 15h6"/></svg><strong>Padrillos</strong><small>Conocé los padrillos y sus genealogías.</small><span class="sdu-public-card-label">Ver padrillos →</span>
+      </a>
+    </div>
+    <h2 class="sdu-public-heading sdu-public-registration-title">Registro SDU</h2>
+    <div class="sdu-public-register">
+      <a href="sangres-del-uruguay-publico.html?registro=caballo"><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/></svg><span>Registrar caballo</span><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+      <a href="sangres-del-uruguay-publico.html?registro=criador"><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Registrarse como criador</span><svg class="sdu-public-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
 
-  <img
-    src="Photoroom_20260612_064648.png"
-    alt="Sangres del Uruguay"
-    class="caballito-inicio"
-  >
-
-  <a
-    href="favoritos.html"
-    class="enlace-logo-favoritos"
-    aria-label="Ir a Favoritos"
-  >
-    <img
-      src="logo-favoritos.png"
-      alt="Favoritos"
-      class="logo-favoritos-inicio"
-    >
-  </a>
-
-</div>
-  </main>
-  </section>
   
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.12.1/html2pdf.bundle.min.js"></script>
   <script>
@@ -1904,7 +1928,8 @@ function urlBusquedaCaballosSDU(nombre) {
   return (
     window.location.pathname +
     "?buscar=" +
-    encodeURIComponent(String(nombre || "").trim())
+    encodeURIComponent(String(nombre || "").trim()) +
+    (document.querySelector('input[name="tipoBusquedaCaballo"]:checked')?.value === "comienza" ? "&tipo=comienza" : "")
   );
 }
 
@@ -2313,6 +2338,16 @@ const finalizado =
     window.location.replace("administracion/sangres-del-uruguay-admin.html"+window.location.search+window.location.hash);
     return;
   }
+/* ---------- SOBRE SDU ---------- */
+if (vista === "sobre-sdu") {
+  mostrarSobreSDU();
+  return;
+}
+/* ---------- REGISTRO: inicio ---------- */
+if (registro === "caballo" && !criadorLote) {
+  abrirRegistroCaballo();
+  return;
+}
 /* ---------- BUSCAR CABALLO ---------- */
 if (vista === "buscar-caballo") {
   mostrarBuscadorCaballos();
@@ -2473,6 +2508,9 @@ if (opcionesBusquedaCaballo) {
   if (busqueda) {
 
     mostrarBuscadorCaballos();
+    const tipo = parametros.get("tipo") === "comienza" ? "comienza" : "coincidencia";
+    const radio = document.querySelector('input[name="tipoBusquedaCaballo"][value="' + tipo + '"]');
+    if (radio) radio.checked = true;
 
     const input =
       document.getElementById(
@@ -2565,6 +2603,7 @@ window.addEventListener(
     .toUpperCase();
 }
     function mostrarBuscadorCaballos() {
+      abrirCaballoDirecto = false;
       window.history.replaceState(
   { vista: "buscar-caballo" },
   "",
@@ -2588,10 +2627,7 @@ const opcionesBusquedaCaballo =
 if (opcionesBusquedaCaballo) {
   opcionesBusquedaCaballo.style.display = "flex";
 }
-    seccionBuscador.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    window.scrollTo({top:0, behavior:"smooth"});
   }
       if (seccionCriadoresPropietarios) {
   seccionCriadoresPropietarios.style.display = "none";
@@ -2714,10 +2750,7 @@ window.history.replaceState(
 
   if (seccionCriadoresPropietarios) {
     seccionCriadoresPropietarios.style.display = "block";
-    seccionCriadoresPropietarios.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    window.scrollTo({top:0, behavior:"smooth"});
   }
 
   const input = document.getElementById("buscarPersonaCaballos");
@@ -3010,19 +3043,49 @@ origenFichaCaballo = "criadores";
   });
 }
     function toggleMenuMobile() {
-  const menu = document.querySelector("header nav");
-
-  if (!menu) return;
-
-  menu.classList.toggle("menu-mobile-abierto");
+  const menu = document.getElementById("sduPublicMenu");
+  const boton = document.getElementById("sduPublicMenuButton");
+  if (!menu || !boton) return;
+  menu.hidden = !menu.hidden;
+  boton.setAttribute("aria-expanded", String(!menu.hidden));
+  boton.setAttribute("aria-label", menu.hidden ? "Abrir menú" : "Cerrar menú");
 }
-    function cerrarMenuMobile() {
-  const menu = document.querySelector("header nav");
-
-  if (!menu) return;
-
-  menu.classList.remove("menu-mobile-abierto");
+function cerrarMenuMobile() {
+  const menu = document.getElementById("sduPublicMenu");
+  const boton = document.getElementById("sduPublicMenuButton");
+  if (!menu || !boton) return;
+  menu.hidden = true;
+  boton.setAttribute("aria-expanded", "false");
+  boton.setAttribute("aria-label", "Abrir menú");
 }
+document.addEventListener("click", function(event) {
+  const contenedor = document.getElementById("sduPublicMenuWrap");
+  if (contenedor && (!contenedor.contains(event.target) || event.target.closest("#sduPublicMenu a"))) {
+    cerrarMenuMobile();
+  }
+});
+document.addEventListener("keydown", function(event) {
+  const menu = document.getElementById("sduPublicMenu");
+  if (event.key === "Escape" && menu && !menu.hidden) {
+    cerrarMenuMobile();
+    document.getElementById("sduPublicMenuButton").focus();
+  }
+});
+function actualizarNavegacionPublicaSDU() {
+  const p = new URLSearchParams(window.location.search);
+  const inicio = document.getElementById("sduPublicNavInicio");
+  const buscar = document.getElementById("sduPublicNavBuscar");
+  inicio.removeAttribute("aria-current");
+  buscar.removeAttribute("aria-current");
+  if (!window.location.search) inicio.setAttribute("aria-current","page");
+  else if (p.has("caballo") || p.has("buscar") || p.has("persona") || ["buscar-caballo","criadores"].includes(p.get("vista"))) buscar.setAttribute("aria-current","page");
+}
+window.addEventListener("DOMContentLoaded", function() {
+  actualizarNavegacionPublicaSDU();
+  const observador = new MutationObserver(actualizarNavegacionPublicaSDU);
+  ["seccionBuscador","seccionCriadoresPropietarios"].forEach(id => observador.observe(document.getElementById(id), {attributes:true,attributeFilter:["style"]}));
+});
+window.addEventListener("popstate", actualizarNavegacionPublicaSDU);
     function toggleContactoMenu(event) {
   event.stopPropagation();
 
@@ -3067,6 +3130,11 @@ origenFichaCaballo = "criadores";
   }
 );
     function abrirRegistroCaballo() {
+  const ruta = new URLSearchParams(window.location.search);
+  if (ruta.get("registro") !== "caballo" || ruta.has("criador")) {
+    window.history.pushState({registro:"caballo"},"",window.location.pathname+"?registro=caballo");
+  }
+
       
 ocultarOpcionesBusquedaCaballo();
       
