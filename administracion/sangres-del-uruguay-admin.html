@@ -1873,6 +1873,29 @@ body { background:#f5f6f8; }
 .titulo-nacional-sdu .estrella-nacional-sdu { color:#b89a36; font-size:21px; line-height:1; flex:none; }
 @media (max-width:600px) { .titulo-nacional-sdu { font-size:13px; padding:10px; } }
 
+
+/* Gestión de campeonatos: estilos limitados a este módulo. */
+.sdu-campeones-admin .sdu-campeones-box {background:white;border:1px solid #dce2eb;border-radius:14px;padding:22px;margin:20px 0;min-width:0;text-align:left;}
+.sdu-campeones-admin h2 {font-size:21px;margin:0 0 20px;color:#17233b;}
+.sdu-campeones-admin label {display:block;font-size:14px;font-weight:700;margin:12px 0 7px;color:#17233b;}
+.sdu-campeones-admin input,.sdu-campeones-admin select {width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #cdd5e1;border-radius:8px;font:inherit;background:white;color:#17233b;box-sizing:border-box;}
+.sdu-campeones-admin .sdu-campeones-busqueda {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;}
+.sdu-campeones-admin .sdu-campeones-campos {display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.sdu-campeones-admin .sdu-campeones-acciones {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;}
+.sdu-campeones-admin button {border:0;border-radius:8px;background:#17233b;color:white;font-size:14px;padding:12px 16px;font-weight:700;cursor:pointer;}
+.sdu-campeones-admin button[type=submit] {background:#c9a227;color:#17233b;}
+.sdu-campeones-admin button:disabled {opacity:.5;cursor:not-allowed;}
+.sdu-campeones-admin a {color:#173b72;font-weight:700;}
+.sdu-campeones-admin p[role=status] {color:#285e42;font-size:14px;margin:10px 0 0;}
+.sdu-campeones-admin p.error {color:#a43c3c;}
+.sdu-campeones-admin .sdu-campeones-tabla {overflow-x:auto;}
+.sdu-campeones-admin table {width:100%;min-width:560px;border-collapse:collapse;}
+.sdu-campeones-admin th,.sdu-campeones-admin td {text-align:left;padding:12px 9px;border-bottom:1px solid #e0e5ed;font-size:13px;}
+.sdu-campeones-admin th {color:#17233b;background:#f4f6fa;}
+.sdu-campeones-admin td small {display:block;color:#65738a;margin-top:5px;}
+.sdu-campeones-admin td .sdu-campeones-acciones {margin:0;}
+.sdu-campeones-admin [data-eliminar] {background:#fff1f1;color:#a43c3c;padding:8px 10px;}
+@media(max-width:540px){.sdu-campeones-admin .sdu-campeones-campos {grid-template-columns:1fr;gap:0;}.sdu-campeones-admin .sdu-campeones-box {padding:15px;}}
 </style>
 </head>
 
@@ -1886,7 +1909,7 @@ body { background:#f5f6f8; }
     <small>Administración</small>
   </div>
   <nav class="sdu-admin-nav" aria-label="Menú administrativo">
-<button type="button" id="btnLogin" onclick="cerrarMenuAdminSDU(); abrirLogin()"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h7v16h-7M3 12h13m-5-5 5 5-5 5"/></svg><span>Ingresar</span></button><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">General</div><a data-modulo="panel" id="btnPanelAdmin" hidden href="administracion/sangres-del-uruguay-admin.html?admin=panel" onclick="return seguirEnlaceAdminSDU(event,'panel')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Panel administrador</span></a><a data-modulo="buscar" href="administracion/sangres-del-uruguay-admin.html?vista=buscar-caballo" onclick="return seguirEnlaceAdminSDU(event,'buscar')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Buscar caballo</span></a><a data-modulo="personas" href="administracion/sangres-del-uruguay-admin.html?vista=criadores" onclick="return seguirEnlaceAdminSDU(event,'personas')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Buscar criadores / propietarios</span></a></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Registro</div><a data-modulo="nuevo" href="administracion/sangres-del-uruguay-admin.html?vista=nuevo-caballo" onclick="return seguirEnlaceAdminSDU(event,'nuevo')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>Nuevo caballo</span></a><a data-modulo="editar" href="administracion/sangres-del-uruguay-admin.html?vista=editar-pendientes" onclick="return seguirEnlaceAdminSDU(event,'editar')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1 12-12-5-5L3 14z"/></svg><span>Editar caballos pendientes</span></a><button type="button" data-modulo="criadores" disabled title="Esta función no está incluida en el código original"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Criadores</span></button><button type="button" data-modulo="propietarios" disabled title="Esta función no está incluida en el código original"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Propietarios</span></button></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Solicitudes pendientes</div><a data-modulo="caballos" href="administracion/sangres-del-uruguay-admin.html?vista=caballos-pendientes" onclick="return seguirEnlaceAdminSDU(event,'caballos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/></svg><span>Caballos pendientes</span><span id="contadorCaballosPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a><a data-modulo="criadores-pendientes" href="administracion/sangres-del-uruguay-admin.html?vista=criadores-pendientes" onclick="return seguirEnlaceAdminSDU(event,'criadores-pendientes')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Criadores pendientes</span><span id="contadorCriadoresPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a><a data-modulo="fotos" href="administracion/sangres-del-uruguay-admin.html?vista=fotos-pendientes" onclick="return seguirEnlaceAdminSDU(event,'fotos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 18 7-7 5 5 3-3 3 3"/></svg><span>Fotos pendientes</span><span id="contadorFotosPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Módulos</div><a data-modulo="favoritos" href="favoritos-admin.html" onclick="return seguirEnlaceAdminSDU(event,'favoritos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg><span>Administrar Favoritos</span></a><a data-modulo="padrillos" href="padrillos/padrillos.html?admin=1" onclick="return seguirEnlaceAdminSDU(event,'padrillos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3c0 9 12 9 12 18M18 3c0 9-12 9-12 18M8 6h8M8 18h8M10 10h4M10 14h4"/></svg><span>Administrar Padrillos</span></a><a data-modulo="deportivos" href="Deportivos_del_Uruguay/admin/index.html?seccion=publicaciones" onclick="return seguirEnlaceAdminSDU(event,'deportivos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Administrar Deportivos</span></a></div><div class="sdu-admin-sidebar-bottom"><div class="sdu-admin-nav-group"><div class="sdu-admin-nav-label">Sitio público</div><button type="button" onclick="window.location.href='sangres-del-uruguay-publico.html'"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3 11 13M10 5H3v16h16v-7"/></svg><span>Volver a la página pública</span></button></div></div></nav>
+<button type="button" id="btnLogin" onclick="cerrarMenuAdminSDU(); abrirLogin()"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h7v16h-7M3 12h13m-5-5 5 5-5 5"/></svg><span>Ingresar</span></button><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">General</div><a data-modulo="panel" id="btnPanelAdmin" hidden href="administracion/sangres-del-uruguay-admin.html?admin=panel" onclick="return seguirEnlaceAdminSDU(event,'panel')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Panel administrador</span></a><a data-modulo="buscar" href="administracion/sangres-del-uruguay-admin.html?vista=buscar-caballo" onclick="return seguirEnlaceAdminSDU(event,'buscar')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Buscar caballo</span></a><a data-modulo="personas" href="administracion/sangres-del-uruguay-admin.html?vista=criadores" onclick="return seguirEnlaceAdminSDU(event,'personas')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Buscar criadores / propietarios</span></a></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Registro</div><a data-modulo="nuevo" href="administracion/sangres-del-uruguay-admin.html?vista=nuevo-caballo" onclick="return seguirEnlaceAdminSDU(event,'nuevo')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>Nuevo caballo</span></a><a data-modulo="editar" href="administracion/sangres-del-uruguay-admin.html?vista=editar-pendientes" onclick="return seguirEnlaceAdminSDU(event,'editar')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1 12-12-5-5L3 14z"/></svg><span>Editar caballos pendientes</span></a><button type="button" data-modulo="criadores" disabled title="Esta función no está incluida en el código original"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Criadores</span></button><button type="button" data-modulo="propietarios" disabled title="Esta función no está incluida en el código original"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Propietarios</span></button></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Solicitudes pendientes</div><a data-modulo="caballos" href="administracion/sangres-del-uruguay-admin.html?vista=caballos-pendientes" onclick="return seguirEnlaceAdminSDU(event,'caballos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/></svg><span>Caballos pendientes</span><span id="contadorCaballosPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a><a data-modulo="criadores-pendientes" href="administracion/sangres-del-uruguay-admin.html?vista=criadores-pendientes" onclick="return seguirEnlaceAdminSDU(event,'criadores-pendientes')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><span>Criadores pendientes</span><span id="contadorCriadoresPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a><a data-modulo="fotos" href="administracion/sangres-del-uruguay-admin.html?vista=fotos-pendientes" onclick="return seguirEnlaceAdminSDU(event,'fotos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 18 7-7 5 5 3-3 3 3"/></svg><span>Fotos pendientes</span><span id="contadorFotosPendientes" class="contador-pendiente" style="display:none" aria-label="Pendientes"></span></a></div><div class="sdu-admin-nav-group" data-admin-nav hidden><div class="sdu-admin-nav-label">Módulos</div><a data-modulo="campeones" href="administracion/sangres-del-uruguay-admin.html?vista=campeones-nacionales" onclick="return seguirEnlaceAdminSDU(event,'campeones')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg><span>Campeones nacionales</span></a><a data-modulo="favoritos" href="favoritos-admin.html" onclick="return seguirEnlaceAdminSDU(event,'favoritos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg><span>Administrar Favoritos</span></a><a data-modulo="padrillos" href="padrillos/padrillos.html?admin=1" onclick="return seguirEnlaceAdminSDU(event,'padrillos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3c0 9 12 9 12 18M18 3c0 9-12 9-12 18M8 6h8M8 18h8M10 10h4M10 14h4"/></svg><span>Administrar Padrillos</span></a><a data-modulo="deportivos" href="Deportivos_del_Uruguay/admin/index.html?seccion=publicaciones" onclick="return seguirEnlaceAdminSDU(event,'deportivos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Administrar Deportivos</span></a></div><div class="sdu-admin-sidebar-bottom"><div class="sdu-admin-nav-group"><div class="sdu-admin-nav-label">Sitio público</div><button type="button" onclick="window.location.href='sangres-del-uruguay-publico.html'"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3 11 13M10 5H3v16h16v-7"/></svg><span>Volver a la página pública</span></button></div></div></nav>
 </aside>
 <button type="button" class="sdu-admin-overlay" aria-label="Cerrar menú" onclick="cerrarMenuAdminSDU()"></button>
 <div class="sdu-admin-workspace">
@@ -2006,6 +2029,7 @@ function abrirModuloAdminSDU(modulo) {
     caballos: verCaballosPendientes,
     "criadores-pendientes": verCriadoresPendientes,
     fotos: verFotosPendientes,
+    campeones: abrirCampeonesAdminSDU,
     favoritos: () => { window.location.href = "favoritos-admin.html"; },
     padrillos: () => { window.location.href = "padrillos/padrillos.html?admin=1"; },
     deportivos: abrirAdministradorDeportivosSDU
@@ -2521,6 +2545,7 @@ async function cargarRutaSDU() {
     return;
   }
 
+  if (vista === "campeones-nacionales") { await mostrarCampeonesAdminSDU(); return; }
   if (vista === "editar-pendientes" || vista === "editar-pendiente") {
     mostrarAreaAdmin();
     if (vista === "editar-pendiente" && /^\d+$/.test(parametros.get("id") || "")) {
@@ -3854,7 +3879,201 @@ function abrirAdministradorDeportivosSDU() {
     "Deportivos_del_Uruguay/admin/index.html?seccion=publicaciones";
 }
 
-      function abrirPanelAdmin(guardarRuta = true) {
+      // Gestión de títulos nacionales (la autorización real se aplica en Supabase).
+async function apiCampeonesAdminSDU(tabla, parametros, metodo = "GET", datos) {
+  if (!sesionAdmin?.access_token) throw new Error("Iniciá sesión nuevamente.");
+  const respuesta = await fetch(SUPABASE_URL + "/rest/v1/" + tabla + "?" + new URLSearchParams(parametros), {
+    method: metodo, cache:"no-store",
+    headers: {apikey:SUPABASE_KEY, Authorization:"Bearer " + sesionAdmin.access_token,
+      "Content-Type":"application/json", Prefer:"return=representation"},
+    ...(datos === undefined ? {} : {body:JSON.stringify(datos)})
+  });
+  if (!respuesta.ok) {
+    let detalle = {};
+    try { detalle = await respuesta.json(); } catch {}
+    if (detalle.code === "23505") throw new Error("Ese caballo ya tiene registrado ese campeonato.");
+    if (respuesta.status === 401 || respuesta.status === 403 || detalle.code === "42501")
+      throw new Error("No tenés autorización para esta operación. Comprobá la sesión y los permisos de Supabase.");
+    throw new Error("No se pudo completar la operación (HTTP " + respuesta.status + ").");
+  }
+  return respuesta.json();
+}
+function idCampeonValidoSDU(id) { return /^[1-9][0-9]*$/.test(String(id ?? "")); }
+function abrirCampeonesAdminSDU() {
+  irRutaAdminSDU(rutaAdminSDU({vista:"campeones-nacionales"}));
+  return mostrarCampeonesAdminSDU();
+}
+async function mostrarCampeonesAdminSDU(aviso = "") {
+  if (!sesionAdmin?.access_token) { mostrarAccesoAdmin(); return; }
+  mostrarAreaAdmin();
+  marcarModuloAdminSDU("campeones");
+  const q = new URLSearchParams(location.search);
+  const editId = idCampeonValidoSDU(q.get("titulo")) ? q.get("titulo") : null;
+  const resultado = document.getElementById("resultado");
+  resultado.innerHTML = `
+    <div class="sdu-admin-dashboard sdu-campeones-admin">
+      <div class="sdu-admin-intro"><div><p>Administración SDU</p><h1>Campeones nacionales</h1></div></div>
+      <div class="sdu-campeones-box">
+        <h2>${editId ? "Editar campeonato" : "Registrar campeonato"}</h2>
+        <form id="sduCampeonForm">
+          <label for="sduCampeonBuscar">Buscar caballo deportivo</label>
+          <div class="sdu-campeones-busqueda">
+            <input id="sduCampeonBuscar" type="search" placeholder="Nombre, chip o pasaporte FEU" autocomplete="off">
+            <button type="button" id="sduCampeonBuscarBtn">Buscar</button>
+          </div>
+          <label for="sduCampeonCaballo">Seleccionar ejemplar</label>
+          <select id="sduCampeonCaballo" required><option value="">Buscá y seleccioná un caballo</option></select>
+          <p id="sduCampeonBusquedaEstado" role="status"></p>
+          <div class="sdu-campeones-campos">
+            <div><label for="sduCampeonAnio">Temporada</label><input id="sduCampeonAnio" type="number" min="1900" max="2100" step="1" required value="${new Date().getFullYear()}"></div>
+            <div><label for="sduCampeonCategoria">Categoría</label><select id="sduCampeonCategoria" required><option value="pruebas largas">Pruebas largas</option><option value="pruebas cortas">Pruebas cortas</option></select></div>
+          </div>
+          <div class="sdu-campeones-acciones">
+            <button type="submit" id="sduCampeonGuardar" disabled>${editId ? "Guardar cambios" : "Guardar campeonato"}</button>
+            ${editId ? '<a href="administracion/sangres-del-uruguay-admin.html?vista=campeones-nacionales" id="sduCampeonCancelar">Cancelar edición</a>' : ""}
+          </div>
+        </form>
+        <p id="sduCampeonEstado" role="status" aria-live="polite"></p>
+      </div>
+      <div class="sdu-campeones-box">
+        <h2>Campeones registrados</h2>
+        <div id="sduCampeonLista" aria-live="polite">Cargando campeonatos…</div>
+      </div>
+    </div>`;
+  const root = resultado.querySelector(".sdu-campeones-admin");
+  const el = id => root.querySelector("#" + id);
+  const form = el("sduCampeonForm"), buscar = el("sduCampeonBuscar"), selector = el("sduCampeonCaballo"),
+    anio = el("sduCampeonAnio"), categoria = el("sduCampeonCategoria"), guardar = el("sduCampeonGuardar");
+  const estado = el("sduCampeonEstado"), estadoBusqueda = el("sduCampeonBusquedaEstado"), lista = el("sduCampeonLista");
+  const usuario = sesionAdmin.user?.id;
+  const clave = usuario ? "sduCampeonBorrador:" + usuario + ":" + (editId || "nuevo") : null;
+  let seleccionados = new Map(), ocupado = false, listo = false, numeroBusqueda = 0;
+  function mensaje(texto, error = false) { estado.textContent = texto; estado.classList.toggle("error",error); }
+  function etiqueta(h) { return (h.nombre_principal || "Sin nombre") + " · Chip: " + (h.chip || "—") + " · FEU: " + (h.pasaporte_feu || "—") + " · ID: " + h.id; }
+  function ponerCaballos(caballos, id = "") {
+    seleccionados = new Map(caballos.filter(h => idCampeonValidoSDU(h.id)).map(h => [String(h.id),h]));
+    selector.replaceChildren(new Option("Seleccioná un caballo", ""));
+    seleccionados.forEach((h,k) => selector.add(new Option(etiqueta(h),k)));
+    selector.value = String(id || "");
+    actualizarBotones();
+  }
+  function actualizarBotones() {
+    guardar.disabled = !listo || ocupado || !seleccionados.has(selector.value);
+    selector.disabled = ocupado || !listo;
+    buscar.disabled = ocupado || !listo;
+    el("sduCampeonBuscarBtn").disabled = ocupado || !listo;
+    anio.disabled = ocupado || !listo;
+    categoria.disabled = ocupado || !listo;
+  }
+  async function caballoPorId(id) {
+    if (!idCampeonValidoSDU(id)) return null;
+    const filas = await apiCampeonesAdminSDU("caballos_deportivos",{select:"id,nombre_principal,chip,pasaporte_feu",id:"eq."+id,limit:"1"});
+    return filas[0] || null;
+  }
+  function guardarBorrador() {
+    if (!clave || !listo || ocupado) return;
+    try { sessionStorage.setItem(clave, JSON.stringify({id:selector.value,anio:anio.value,categoria:categoria.value,buscar:buscar.value})); } catch {}
+  }
+  function limpiarBorrador(k = clave) { try { if(k) sessionStorage.removeItem(k); } catch {} }
+  form.addEventListener("input",guardarBorrador);
+  form.addEventListener("change",() => { actualizarBotones(); guardarBorrador(); });
+  async function buscarCaballos() {
+    const texto = buscar.value.trim();
+    if (!texto) { estadoBusqueda.textContent = "Escribí un nombre, chip o pasaporte."; return; }
+    const n = ++numeroBusqueda;
+    estadoBusqueda.textContent = "Buscando…";
+    try {
+      const filtro = {select:"id,nombre_principal,chip,pasaporte_feu",order:"nombre_principal.asc,id.asc",limit:"100"};
+      // Evitar patrones ingresados por accidente y consultar identificadores exactos.
+      const limpio = texto.replace(/[%*_,()"]/g," ").trim();
+      if (!limpio) { estadoBusqueda.textContent = "Escribí un nombre o identificador válido."; return; }
+      const campos = /^\d+$/.test(texto) ? ["chip","pasaporte_feu"] : ["nombre_principal"];
+      const grupos = await Promise.all(campos.map(campo => apiCampeonesAdminSDU("caballos_deportivos",
+        {...filtro,[campo]:campo === "nombre_principal" ? "ilike.*"+limpio+"*" : "eq."+texto})));
+      if (!root.isConnected || n !== numeroBusqueda) return;
+      const hallados = [...new Map(grupos.flat().map(h => [String(h.id),h])).values()];
+      const anterior = seleccionados.get(selector.value);
+      if (anterior && !hallados.some(h => String(h.id) === String(anterior.id))) hallados.unshift(anterior);
+      ponerCaballos(hallados, anterior?.id);
+      estadoBusqueda.textContent = grupos.flat().length ? "Elegí el ejemplar verificando su chip y pasaporte." : "No se encontraron coincidencias nuevas.";
+      guardarBorrador();
+    } catch(e) { if (root.isConnected && n === numeroBusqueda) estadoBusqueda.textContent = e.message; }
+  }
+  el("sduCampeonBuscarBtn").onclick = buscarCaballos;
+  buscar.addEventListener("keydown",e => { if(e.key === "Enter"){e.preventDefault();buscarCaballos();} });
+  if (el("sduCampeonCancelar")) el("sduCampeonCancelar").onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); limpiarBorrador(); abrirCampeonesAdminSDU();
+  };
+  async function cargarLista() {
+    const filas = [];
+    for(let offset=0;;offset+=500) {
+      const pagina = await apiCampeonesAdminSDU("campeonatos_nacionales_sdu",{select:"id,caballo_deportivo_id,anio,categoria,caballos_deportivos(id,nombre_principal,chip,pasaporte_feu)",order:"anio.desc,categoria.asc,id.asc",offset:String(offset),limit:"500"});
+      filas.push(...pagina); if(pagina.length<500) break;
+    }
+    if (!root.isConnected) return;
+    if (!filas.length) { lista.textContent = "Todavía no hay campeonatos registrados."; return; }
+    lista.innerHTML = `<div class="sdu-campeones-tabla"><table><thead><tr><th>Caballo</th><th>Temporada</th><th>Categoría</th><th>Acciones</th></tr></thead><tbody>${
+      filas.filter(t=>idCampeonValidoSDU(t.id)).map(t=>`<tr><td><strong>${escapar(t.caballos_deportivos?.nombre_principal || "Caballo ID "+t.caballo_deportivo_id)}</strong><small>Chip: ${escapar(t.caballos_deportivos?.chip || "—")} · FEU: ${escapar(t.caballos_deportivos?.pasaporte_feu || "—")}</small></td><td>${escapar(t.anio)}</td><td>${escapar(t.categoria)}</td><td><div class="sdu-campeones-acciones"><a href="administracion/sangres-del-uruguay-admin.html?vista=campeones-nacionales&amp;titulo=${t.id}" data-editar="${t.id}">Editar</a><button type="button" data-eliminar="${t.id}">Eliminar</button></div></td></tr>`).join("")
+    }</tbody></table></div>`;
+    lista.querySelectorAll("[data-editar]").forEach(a=>a.onclick=e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+      e.preventDefault(); if(ocupado)return;
+      guardarBorrador(); irRutaAdminSDU(rutaAdminSDU({vista:"campeones-nacionales",titulo:a.dataset.editar})); mostrarCampeonesAdminSDU();
+    });
+    lista.querySelectorAll("[data-eliminar]").forEach(b=>b.onclick=async()=>{
+      const t=filas.find(x=>String(x.id)===b.dataset.eliminar);
+      if(!t||ocupado||!confirm("¿Eliminar el campeonato de "+(t.caballos_deportivos?.nombre_principal||"este caballo")+" ("+t.anio+", "+t.categoria+")?")) return;
+      ocupado=true; actualizarBotones(); b.disabled=true;
+      try {
+        const borrados=await apiCampeonesAdminSDU("campeonatos_nacionales_sdu",{id:"eq."+t.id},"DELETE");
+        if(borrados.length!==1)throw new Error("No se eliminó el campeonato. Revisá los permisos.");
+        limpiarBorrador(usuario ? "sduCampeonBorrador:"+usuario+":"+t.id : null);
+        if(root.isConnected){ irRutaAdminSDU(rutaAdminSDU({vista:"campeones-nacionales"})); await mostrarCampeonesAdminSDU("Campeonato eliminado correctamente."); }
+      }catch(e){if(root.isConnected)mensaje(e.message,true);}
+      finally{ocupado=false;b.disabled=false;actualizarBotones();}
+    });
+  }
+  form.addEventListener("submit", async e=>{
+    e.preventDefault();
+    if(!listo||ocupado||!form.reportValidity()||!seleccionados.has(selector.value))return;
+    const datos={caballo_deportivo_id:selector.value,anio:Number(anio.value),categoria:categoria.value};
+    if(!Number.isInteger(datos.anio)||datos.anio<1900||datos.anio>2100||!["pruebas largas","pruebas cortas"].includes(datos.categoria))return;
+    ocupado=true; actualizarBotones(); mensaje("Guardando campeonato…");
+    try{
+      const filas=await apiCampeonesAdminSDU("campeonatos_nacionales_sdu",editId?{id:"eq."+editId}:{} ,editId?"PATCH":"POST",datos);
+      if(filas.length!==1)throw new Error("No se guardó el campeonato. Revisá los permisos.");
+      limpiarBorrador();
+      if(root.isConnected){irRutaAdminSDU(rutaAdminSDU({vista:"campeones-nacionales"}));await mostrarCampeonesAdminSDU("Campeonato guardado correctamente.");}
+    }catch(e){if(root.isConnected)mensaje(e.message,true);}
+    finally{ocupado=false;actualizarBotones();}
+  });
+  actualizarBotones();
+  if(aviso)mensaje(aviso);
+  try {
+    if(editId){
+      const filas=await apiCampeonesAdminSDU("campeonatos_nacionales_sdu",{select:"id,caballo_deportivo_id,anio,categoria",id:"eq."+editId,limit:"1"});
+      if(!filas[0])throw new Error("El campeonato no existe.");
+      const t=filas[0], h=await caballoPorId(t.caballo_deportivo_id);
+      if(!root.isConnected)return;
+      if(h)ponerCaballos([h],h.id);
+      anio.value=t.anio; categoria.value=t.categoria;
+    }
+    let borrador=null; try{borrador=clave?JSON.parse(sessionStorage.getItem(clave)||"null"):null;}catch{}
+    if(borrador){
+      if(idCampeonValidoSDU(borrador.id)){
+        const h=await caballoPorId(borrador.id);
+        if(!root.isConnected)return;
+        if(h)ponerCaballos([h],h.id);
+      }
+      anio.value=borrador.anio;categoria.value=borrador.categoria;buscar.value=borrador.buscar||"";
+    }
+    listo=true; actualizarBotones();
+  } catch(e){if(root.isConnected)mensaje(e.message,true);}
+  try{await cargarLista();}catch(e){if(root.isConnected)lista.textContent=e.message;}
+}
+
+function abrirPanelAdmin(guardarRuta = true) {
   marcarModuloAdminSDU("panel");
   if (!sesionAdmin || !sesionAdmin.access_token) {
     alert("Tenés que iniciar sesión como administrador.");
@@ -3893,6 +4112,7 @@ if (seccionCriadoresPropietarios) {
       </div>
       <div class="sdu-admin-section-title"><h2>Módulos de Sangres del Uruguay</h2></div>
       <div class="sdu-admin-module-list">
+        <a class="sdu-admin-card" href="administracion/sangres-del-uruguay-admin.html?vista=campeones-nacionales" onclick="return seguirEnlaceAdminSDU(event,'campeones')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg><span>Campeones nacionales</span><span class="sdu-admin-card-link">Administrar →</span></a>
         <a class="sdu-admin-card"  href="favoritos-admin.html" onclick="return seguirEnlaceAdminSDU(event,'favoritos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg><span>Favoritos</span><span class="sdu-admin-card-link">Administrar →</span></a>
         <a class="sdu-admin-card"  href="padrillos/padrillos.html?admin=1" onclick="return seguirEnlaceAdminSDU(event,'padrillos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3c0 9 12 9 12 18M18 3c0 9-12 9-12 18M8 6h8M8 18h8M10 10h4M10 14h4"/></svg><span>Padrillos</span><span class="sdu-admin-card-link">Administrar →</span></a>
         <a class="sdu-admin-card"  href="Deportivos_del_Uruguay/admin/index.html?seccion=publicaciones" onclick="return seguirEnlaceAdminSDU(event,'deportivos')"><svg class="sdu-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Deportivos del Uruguay</span><span class="sdu-admin-card-link">Administrar →</span></a>
