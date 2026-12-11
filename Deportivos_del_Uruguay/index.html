@@ -40,7 +40,12 @@ textarea{min-height:110px;resize:vertical}
 .grilla{display:grid;grid-template-columns:repeat(3,1fr);gap:23px}
 .tarjeta{background:white;border-radius:12px;border:1px solid var(--borde);overflow:hidden;transition:.2s}
 .tarjeta:hover{transform:translateY(-3px);box-shadow:0 8px 22px #00000012}
-.tarjeta-imagen{width:100%;height:235px;object-fit:cover;display:block;background:#e5e8e1}
+.tarjeta-marco{display:block;aspect-ratio:384/245;overflow:hidden;background:#e7eae2}
+.tarjeta-imagen{width:100%;height:100%;object-fit:cover;display:block}
+.tarjeta{display:flex;flex-direction:column;min-width:0}.tarjeta-cuerpo{display:flex;flex-direction:column;flex:1}.tarjeta-cuerpo .boton{margin-top:auto}.tarjeta-cuerpo .detalles{margin-bottom:16px}.tarjeta-cuerpo .precio{margin:0 0 18px}
+nav a[aria-current="page"]{color:var(--dorado);border-bottom:2px solid var(--dorado)}
+.filtro-nombre{flex:1.4;min-width:200px}.filtros input,.filtros select{min-width:0}.marca-sdu{display:inline-flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0 12px}.marca-sdu img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:8px;padding:6px}.marca-sdu span{font-size:14px}.marca-sdu:hover span{text-decoration:underline}.acciones-ficha{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.acciones-ficha .boton{font-size:13px;padding:9px 12px}.volver-catalogo{display:inline-block;margin-bottom:20px;color:var(--verde);text-decoration:underline;font-size:14px}.estado-compartir{font-size:13px;color:var(--gris);margin:0 0 14px}.estado-compartir:empty{display:none}.estado-compartir input{margin-top:6px}.ficha-cabecera .subtitulo{overflow-wrap:anywhere}
+@media(max-width:600px){.campo-filtro,.filtro-nombre{flex:1 1 100%;min-width:0}.filtros .boton{width:100%}.filtros{gap:12px}.acciones-ficha{width:100%}.acciones-ficha .boton{flex:1}.marca-sdu img{width:72px;height:72px}}
 .tarjeta-cuerpo{padding:20px}
 .etiqueta{display:inline-block;background:#edf2e9;color:var(--verde);border-radius:20px;padding:6px 10px;font-size:12px;font-weight:bold}
 .etiqueta-venta{display:inline-block;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700}
@@ -128,16 +133,15 @@ DEPORTIVOS DEL URUGUAY
 <span>RAID · ENDURANCE · REPRODUCCIÓN</span>
 </a>
 <nav>
-<a href="index.html" data-navegar>Ejemplares</a>
-<a href="?vista=solicitar" data-navegar>Solicitar publicación</a>
-<a href="https://www.sangresdeluruguay.com.uy/">Sangres del Uruguay</a>
+<a href="index.html" data-navegar id="navCatalogo">Catálogo</a>
+<a href="?vista=solicitar" data-navegar id="navVender">Vender</a>
 </nav>
 </div>
 </header>
 <main id="contenido"></main>
 <footer>
 <strong>DEPORTIVOS DEL URUGUAY</strong>
-<p>Una propuesta de Sangres del Uruguay</p>
+<a class="marca-sdu" href="https://sangresdeluruguay.com.uy/" aria-label="Ir a Sangres del Uruguay"><img src="../Photoroom_20260612_064648.png" alt="Logo de Sangres del Uruguay"><span>Una propuesta de Sangres del Uruguay</span></a>
 <small>Publicaciones y consultas gestionadas por SDU.</small>
 <p style="margin:16px 0 0;font-size:13px">
 <a href="?vista=condiciones-vendedor" data-navegar style="text-decoration:underline">Condiciones para vendedores</a>
@@ -173,6 +177,7 @@ let errorCatalogo="";
 let promesaCatalogo=null;
 let limpiarFormularioSolicitud=null;
 let indiceFoto=0;
+let secuenciaVista=0;
 
 const IMAGEN_SIN_FOTO=`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
@@ -190,7 +195,7 @@ function dinero(valor){
 return "USD "+Number(valor).toLocaleString("es-UY");
 }
 function precioTexto(c){
-return c.reservado||c.precio==null?"Precio reservado":dinero(c.precio);
+return c.estado==="VENDIDO"?"":(c.reservado||c.precio==null?"Precio reservado":dinero(c.precio));
 }
 function normalizarCaballo(p){
 const original=String(p.sexo||"").toLowerCase();
@@ -210,11 +215,12 @@ altura:p.altura_cm?p.altura_cm+" cm":"",
 pelo:p.pelo||"",
 pais:p.pais||"",
 ubicacion:p.ubicacion||"",
-precio:p.precio_reservado?null:(p.precio_usd==null?null:Number(p.precio_usd)),
+precio:p.estado_venta==="vendido"||String(p.estado||"").toLowerCase()==="vendido"||p.precio_reservado?null:(p.precio_usd==null?null:Number(p.precio_usd)),
 reservado:p.precio_reservado===true,
-estado:String(p.estado||"").toLowerCase()==="vendido"?"VENDIDO":"EN VENTA",
+estado:p.estado_venta==="vendido"||String(p.estado||"").toLowerCase()==="vendido"?"VENDIDO":"EN VENTA",
 descripcion:p.descripcion||"",
 fotos:Array.isArray(p.fotos)?p.fotos.filter(u=>typeof u==="string"&&u.startsWith("https://")):[],
+fotosDetalle:Array.isArray(p.fotos_detalle)?p.fotos_detalle:[],
 videos:Array.isArray(p.videos)?p.videos:[],
 pedigree:p.pedigree||null,
 deportivo:p.deportivo||null,
@@ -231,7 +237,7 @@ const datos=await respuesta.json();
 if(!respuesta.ok||datos?.ok!==true||!Array.isArray(datos.publicaciones)){
 throw new Error(datos?.error||"No se pudo obtener el catálogo.");
 }
-CABALLOS=datos.publicaciones.map(normalizarCaballo);
+CABALLOS=datos.publicaciones.filter(p=>p.estado_venta!=="en_pausa").map(normalizarCaballo);
 errorCatalogo="";
 }catch(error){
 CABALLOS=[];
@@ -242,93 +248,113 @@ throw error;
 })();
 return promesaCatalogo;
 }
-function urlCatalogo(categoria="",sexo=""){
+function normalizarBusqueda(valor){return String(valor??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");}
+function urlCatalogo(categoria="",raza="",nombre=""){
 const p=new URLSearchParams();
 if(categoria)p.set("categoria",categoria);
-if(sexo)p.set("sexo",sexo);
+if(raza)p.set("raza",raza);
+if(nombre.trim())p.set("nombre",nombre.trim());
 return "index.html"+(p.toString()?"?"+p:"");
 }
 function ir(url){
-history.pushState({},"",url);
+const destino=new URL(url,location.href);
+const actual=new URL(location.href);
+const retorno=actual.searchParams.has("caballo")?(history.state?.catalogo||"index.html"):(actual.searchParams.has("vista")?"index.html":actual.pathname+actual.search);
+history.pushState(destino.searchParams.has("caballo")?{catalogo:retorno}:{},"",url);
 mostrarVista();
 window.scrollTo(0,0);
 }
 function enlaceCaballo(id){return "?caballo="+encodeURIComponent(id);}
 function obtenerCaballo(id){return CABALLOS.find(c=>c.id===id);}
 function imagenPrincipal(c){return c.fotos.length?c.fotos[0]:FOTO_PLACEHOLDER;}
-
+function estiloEncuadre(c,url){
+const f=c.fotosDetalle.find(d=>d&&d.url===url)||{};
+const numero=(v,min,max,def)=>v==null||!Number.isFinite(Number(v))?def:Math.min(max,Math.max(min,Number(v)));
+const z=numero(f.encuadre_zoom,.5,3,1),x=numero(f.encuadre_x,-100,100,0),y=numero(f.encuadre_y,-100,100,0);
+return `object-fit:${f.encuadre_ajuste==="contain"?"contain":"cover"};transform:translate(${x}%,${y}%) scale(${z});`;
+}
 function tarjetaCaballo(c){
+const foto=imagenPrincipal(c);
 return `
 <article class="tarjeta">
-<a href="${enlaceCaballo(c.id)}" data-navegar>
-<img class="tarjeta-imagen" src="${escapar(imagenPrincipal(c))}" alt="Fotografía de ${escapar(c.nombre)}">
+<a class="tarjeta-marco" href="${enlaceCaballo(c.id)}" data-navegar>
+<img class="tarjeta-imagen" src="${escapar(foto)}" style="${estiloEncuadre(c,foto)}" loading="lazy" alt="Fotografía de ${escapar(c.nombre)}">
 </a>
 <div class="tarjeta-cuerpo">
-<span class="etiqueta">${escapar(CATEGORIAS[c.categoria]||c.categoria)}</span>
-<span class="etiqueta-venta ${c.estado==="VENDIDO"?"vendido":"en-venta"}">${escapar(c.estado)}</span>
+<div><span class="etiqueta">${escapar(CATEGORIAS[c.categoria]||c.categoria)}</span>
+<span class="etiqueta-venta ${c.estado==="VENDIDO"?"vendido":"en-venta"}">${escapar(c.estado)}</span></div>
 <h2>${escapar(c.nombre)}</h2>
-<div class="detalles">${escapar(c.pais)}<br>${escapar(c.raza)}<br>${escapar(c.sexo)}</div>
-<div class="precio">${escapar(precioTexto(c))}</div>
+<div class="detalles">${[c.pais,c.raza,c.sexo].filter(Boolean).map(escapar).join("<br>")}</div>
+${c.estado==="VENDIDO"?"":`<div class="precio">${escapar(precioTexto(c))}</div>`}
 <a class="boton boton-verde" href="${enlaceCaballo(c.id)}" data-navegar>Ver ejemplar</a>
 </div>
 </article>`;
 }
-
 function mostrarCatalogo(){
 const params=new URLSearchParams(location.search);
 const categoria=params.get("categoria")||"";
-const sexo=params.get("sexo")||"";
-const filtrados=CABALLOS.filter(c=>
-(!categoria||c.categoria===categoria)&&(!sexo||c.sexo===sexo)
-).sort((a,b)=>Number(a.estado==="VENDIDO")-Number(b.estado==="VENDIDO"));
-
+const raza=params.get("raza")||"";
+const nombre=params.get("nombre")||"";
+const razas=new Map();
+for(const c of CABALLOS){const clave=normalizarBusqueda(c.raza);if(clave&&!razas.has(clave))razas.set(clave,c.raza.trim());}
+if(raza&&!razas.has(normalizarBusqueda(raza)))razas.set(normalizarBusqueda(raza),raza);
+const opcionesRaza=[...razas].sort((a,b)=>a[1].localeCompare(b[1],"es"));
 contenido.innerHTML=`
 <h1>Ejemplares publicados</h1>
-<p class="subtitulo">Caballos de raid, endurance y reproducción publicados para su comercialización.</p>
-<section class="filtros">
+<p class="subtitulo">Caballos de raid, endurance, carrera y reproducción publicados para su comercialización.</p>
+<section class="filtros" aria-label="Filtros del catálogo">
+<div class="campo-filtro filtro-nombre">
+<label for="filtroNombre">Nombre del caballo</label>
+<input id="filtroNombre" type="search" value="${escapar(nombre)}" placeholder="Buscar por nombre" autocomplete="off">
+</div>
 <div class="campo-filtro">
 <label for="filtroCategoria">Categoría</label>
 <select id="filtroCategoria">
 <option value="">Todas las categorías</option>
-${Object.entries(CATEGORIAS).map(([clave,nombre])=>`
-<option value="${clave}" ${categoria===clave?"selected":""}>${nombre}</option>
-`).join("")}
+${Object.entries(CATEGORIAS).map(([clave,nombre])=>`<option value="${clave}" ${categoria===clave?"selected":""}>${nombre}</option>`).join("")}
 </select>
 </div>
 <div class="campo-filtro">
-<label for="filtroSexo">Sexo</label>
-<select id="filtroSexo">
-<option value="">Todos</option>
-${["Macho entero","Macho castrado","Hembra"].map(s=>`
-<option value="${s}" ${sexo===s?"selected":""}>${s}</option>
-`).join("")}
+<label for="filtroRaza">Raza</label>
+<select id="filtroRaza"><option value="">Todas las razas</option>
+${opcionesRaza.map(([clave,n])=>`<option value="${escapar(clave)}" ${normalizarBusqueda(raza)===clave?"selected":""}>${escapar(n)}</option>`).join("")}
 </select>
 </div>
 <button class="boton boton-borde" id="limpiarFiltros">Limpiar filtros</button>
 </section>
-<div class="contador">${filtrados.length} ejemplar${filtrados.length===1?"":"es"} publicado${filtrados.length===1?"":"s"}</div>
-${errorCatalogo?`
-<div class="vacio">${escapar(errorCatalogo)}
-<p><button class="boton boton-verde" id="reintentarCatalogo">Reintentar</button></p>
-</div>`:filtrados.length?`
-<section class="grilla">${filtrados.map(tarjetaCaballo).join("")}</section>`:`
-<div class="vacio">No hay ejemplares publicados con los filtros seleccionados.</div>`}
+<div id="resultadosCatalogo" aria-live="polite"></div>
 <section class="panel" style="margin-top:35px;text-align:center">
 <h2>¿Querés publicar tu caballo?</h2>
 <p class="subtitulo">Enviá los datos de tu ejemplar para que nuestro equipo evalúe su publicación.</p>
-<a class="boton boton-dorado" href="?vista=solicitar" data-navegar>Solicitar publicación</a>
+<a class="boton boton-dorado" href="?vista=solicitar" data-navegar>Vender</a>
 </section>`;
-
 document.getElementById("filtroCategoria").addEventListener("change",actualizarFiltros);
-document.getElementById("filtroSexo").addEventListener("change",actualizarFiltros);
+document.getElementById("filtroRaza").addEventListener("change",actualizarFiltros);
+document.getElementById("filtroNombre").addEventListener("input",actualizarFiltros);
 document.getElementById("limpiarFiltros").addEventListener("click",()=>ir("index.html"));
+renderResultadosCatalogo();
+}
+function renderResultadosCatalogo(){
+const categoria=document.getElementById("filtroCategoria").value;
+const raza=document.getElementById("filtroRaza").value;
+const nombre=normalizarBusqueda(document.getElementById("filtroNombre").value);
+const filtrados=CABALLOS.filter(c=>(!categoria||c.categoria===categoria)&&(!raza||normalizarBusqueda(c.raza)===raza)&&(!nombre||normalizarBusqueda(c.nombre).includes(nombre))).sort((a,b)=>Number(a.estado==="VENDIDO")-Number(b.estado==="VENDIDO"));
+document.getElementById("resultadosCatalogo").innerHTML=`<div class="contador">${filtrados.length} ejemplar${filtrados.length===1?"":"es"} publicado${filtrados.length===1?"":"s"}</div>
+${errorCatalogo?`<div class="vacio">${escapar(errorCatalogo)}<p><button class="boton boton-verde" id="reintentarCatalogo">Reintentar</button></p></div>`:filtrados.length?`<section class="grilla">${filtrados.map(tarjetaCaballo).join("")}</section>`:`<div class="vacio">No hay ejemplares publicados con los filtros seleccionados.</div>`}`;
 document.getElementById("reintentarCatalogo")?.addEventListener("click",mostrarVista);
 }
 function actualizarFiltros(){
 const categoria=document.getElementById("filtroCategoria").value;
-const sexo=document.getElementById("filtroSexo").value;
-history.replaceState({},"",urlCatalogo(categoria,sexo));
-mostrarCatalogo();
+const raza=document.getElementById("filtroRaza").value;
+const nombre=document.getElementById("filtroNombre").value;
+history.replaceState(history.state||{},"",urlCatalogo(categoria,raza,nombre));
+renderResultadosCatalogo();
+}
+function urlCompartir(c){return new URL(enlaceCaballo(c.id),location.href).href;}
+async function copiarFicha(c){
+const estado=document.getElementById("estadoCompartir");
+try{await navigator.clipboard.writeText(urlCompartir(c));estado.textContent="Enlace copiado.";}
+catch{estado.textContent="Copiá este enlace:";const input=document.createElement("input");input.readOnly=true;input.value=urlCompartir(c);estado.append(input);input.focus();input.select();}
 }
 
 function dato(titulo,valor){
@@ -487,23 +513,28 @@ return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null;
 
 async function mostrarFicha(c){
 const rutaFicha=location.href;
+const vistaFicha=secuenciaVista;
 let videos=[...new Set((Array.isArray(c.videos)?c.videos:[]).map(idYoutube).filter(Boolean))];
 try{
 const guardados=await cargarVideosPublicos(c.id);
 videos=[...new Set([...guardados,...videos])];
 }catch(error){console.error("Error al consultar vídeos de YouTube:",error);}
-if(location.href!==rutaFicha)return;
+if(location.href!==rutaFicha||vistaFicha!==secuenciaVista)return;
 indiceFoto=0;
 const fotos=c.fotos.length?c.fotos:[FOTO_PLACEHOLDER];
 const elementos=[...fotos.map(src=>({tipo:"foto",src})),...videos.map(id=>({tipo:"video",id}))];
 contenido.innerHTML=`
+<a class="volver-catalogo" href="${escapar(history.state?.catalogo||"index.html")}" data-navegar>← Volver al catálogo</a>
 <div class="ficha-cabecera">
 <div>
 <h1>${escapar(c.nombre)}</h1>
 <p class="subtitulo" style="margin:0">${escapar(c.ubicacion)} · ${escapar(c.raza)}</p>
 </div>
-<span class="etiqueta-venta ${c.estado==="VENDIDO"?"vendido":"en-venta"}">${escapar(c.estado)}</span>
+<div class="acciones-ficha"><span class="etiqueta-venta ${c.estado==="VENDIDO"?"vendido":"en-venta"}">${escapar(c.estado)}</span>
+<button type="button" id="copiarFicha" class="boton boton-borde">Copiar enlace</button>
+<a class="boton boton-borde" href="https://wa.me/?text=${encodeURIComponent(c.nombre+" — Deportivos del Uruguay\n"+urlCompartir(c))}" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a></div>
 </div>
+<p class="estado-compartir" id="estadoCompartir" role="status"></p>
 <section>
 <div class="galeria">
 <img id="fotoGrande" src="${escapar(fotos[0])}" alt="Fotografía de ${escapar(c.nombre)}">
@@ -542,13 +573,12 @@ ${htmlHistorialDeportivo(c)}
 <h2>Descripción</h2>
 <div class="descripcion">${escapar(c.descripcion)}</div>
 </section>
-<section class="panel" style="text-align:center">
+${c.estado==="VENDIDO"?`<section class="panel" style="text-align:center"><p>Este ejemplar está vendido. Su ficha permanece disponible únicamente para consulta informativa.</p></section>`:`<section class="panel" style="text-align:center">
 <h2>Precio de venta</h2>
 <div class="precio" style="font-size:29px">${escapar(precioTexto(c))}</div>
-${c.estado==="VENDIDO"
-?`<p class="ayuda">Este ejemplar está vendido. Su ficha permanece disponible únicamente para consulta informativa.</p>`
-:`<a class="boton boton-dorado" href="?vista=consultar&caballo=${encodeURIComponent(c.id)}" data-navegar>Consultar / Hacer oferta</a>`}
-</section>`;
+<a class="boton boton-dorado" href="?vista=consultar&caballo=${encodeURIComponent(c.id)}" data-navegar>Consultar / Hacer oferta</a>
+</section>`}`;
+document.getElementById("copiarFicha").onclick=()=>copiarFicha(c);
 
 document.querySelectorAll("[data-elemento]").forEach(b=>{
 b.onclick=()=>cambiarElementoGaleria(Number(b.dataset.elemento),elementos);
@@ -1062,6 +1092,8 @@ window.location.href="https://wa.me/"+WHATSAPP_SDU+"?text="+encodeURIComponent(l
 
 async function mostrarVista(){
 const rutaInicial=location.href;
+const numeroVista=++secuenciaVista;
+document.getElementById("visorFoto").classList.add("oculto");
 if(limpiarFormularioSolicitud){
 limpiarFormularioSolicitud();
 limpiarFormularioSolicitud=null;
@@ -1070,6 +1102,7 @@ const params=new URLSearchParams(location.search);
 const vista=params.get("vista");
 const id=params.get("caballo");
 document.title="Deportivos del Uruguay | Sangres del Uruguay";
+for(const [nav,activo] of [["navCatalogo",vista!=="solicitar"&&vista!=="condiciones-vendedor"],["navVender",vista==="solicitar"||vista==="condiciones-vendedor"]]){const a=document.getElementById(nav);if(activo)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
 
 if(vista==="solicitar"){mostrarSolicitar();return;}
 if(vista==="condiciones-vendedor"){mostrarCondiciones("vendedor");return;}
@@ -1078,13 +1111,18 @@ if(vista==="condiciones-comprador"){mostrarCondiciones("comprador");return;}
 contenido.innerHTML='<div class="vacio">Cargando ejemplares...</div>';
 try{await cargarCatalogo();}
 catch{}
-if(location.href!==rutaInicial)return;
+if(location.href!==rutaInicial||numeroVista!==secuenciaVista)return;
+if(errorCatalogo&&(id||vista==="consultar")){
+contenido.innerHTML=`<div class="vacio">${escapar(errorCatalogo)}<p><button class="boton boton-verde" id="reintentarFicha">Reintentar</button></p></div>`;
+document.getElementById("reintentarFicha").onclick=mostrarVista;return;
+}
 
 if(vista==="consultar"){
 const caballo=obtenerCaballo(id);
 if(!caballo){
 mostrarNoEncontrado();
 }else if(caballo.estado==="VENDIDO"){
+history.replaceState(history.state||{},"",enlaceCaballo(caballo.id));
 document.title=caballo.nombre+" | Deportivos del Uruguay";
 mostrarFicha(caballo);
 }else{
@@ -1127,6 +1165,7 @@ document.addEventListener("keydown",e=>{
 if(e.key==="Escape")document.getElementById("visorFoto").classList.add("oculto");
 });
 window.addEventListener("popstate",mostrarVista);
+window.addEventListener("pageshow",e=>{if(e.persisted)mostrarVista();});
 mostrarVista();
 </script>
 </body>
