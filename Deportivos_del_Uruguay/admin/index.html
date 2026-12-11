@@ -144,6 +144,7 @@ main{max-width:none;margin:0;padding:0}#verificacion{max-width:720px;margin:35px
 .metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0 24px}.metrica{background:white;border:1px solid var(--borde);padding:17px;border-radius:10px;color:var(--verde);text-decoration:none;display:block}.metrica strong{display:block;font-size:26px;margin:6px 0}.metrica small{font-size:12px;color:#536057}.recientes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.recientes>section{background:white;border:1px solid var(--borde);border-radius:10px;padding:17px}.recientes p{border-bottom:1px solid var(--borde);padding-bottom:9px;font-size:14px}.filtro-admin{margin:8px 0 18px;max-width:460px}.filtro-admin input{width:100%}.foto-fila{align-items:flex-start;flex-wrap:wrap}.foto-fila .mini-foto{width:240px;max-width:100%}.foto-fila .mini-foto img{width:100%;height:100%;object-fit:cover}.encuadre-controles{display:grid;gap:6px;min-width:200px;flex:1}.encuadre-controles label{font-size:12px;display:grid;grid-template-columns:75px minmax(0,1fr) 42px;align-items:center}.encuadre-controles input{width:100%;accent-color:var(--verde)}.encuadre-controles select{padding:6px}.venta-form{max-width:780px}.venta-form label{display:flex;gap:8px}.venta-form input[type=checkbox]{width:auto}.venta-form .comision-total{font-size:19px;font-weight:bold;padding:12px;background:#eaf0e8;border-radius:8px}.historial-venta{border-left:3px solid var(--dorado)}.historial-venta p{font-size:14px}.panel-interior{scroll-margin-top:100px}#fondoMenu{display:none}
 @media(max-width:800px){header{padding:14px;min-height:70px}header h1{font-size:17px}#abrirMenu{display:block}#panel{display:block}#lateral{position:fixed;top:0;bottom:0;left:0;z-index:41;width:260px;max-height:none;transform:translateX(-105%);transition:transform .18s}body.menu-abierto #lateral{transform:none}body.menu-abierto #fondoMenu{display:block;position:fixed;inset:0;background:#0006;z-index:40;border:0;border-radius:0}#contenido{margin:0;padding:18px 12px}.resumen-caballo{grid-template-columns:100px minmax(0,1fr);gap:12px}.iconos-acciones{grid-column:1/-1;justify-content:flex-end}.resumen-caballo h3{font-size:19px}.registro{padding:13px}.metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.metrica strong{font-size:20px}.foto-fila .mini-foto{width:100%}}
 
+.venta-form .comision-detalle{font-size:14px;font-weight:normal;line-height:1.5;margin-top:5px}
 </style>
 </head>
 <body>
@@ -1619,32 +1620,83 @@ function enlaceSeccion(nombre,publicacion=null,modo=null){const q=new URLSearchP
 function enlaceInterno(texto,seccion,pub=null,modo=null){const a=el('a',texto);a.href=enlaceSeccion(seccion,pub,modo);a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();abrirSeccion(seccion,{publicacion:pub,modo});};return a;}
 function fechaLocal(valor){if(!valor)return '';const d=new Date(valor);if(!Number.isFinite(d.getTime()))return '';return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Montevideo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}
 function monto(valor){return valor==null?'Sin registrar':'USD '+Number(valor).toLocaleString('es-UY',{maximumFractionDigits:2});}
+function tipoOperacionTexto(tipo){return tipo==='nacional'?'Nacional':tipo==='internacional'?'Internacional':'Sin definir';}
+function calcularComisionesVenta(tipo,precio){
+  if(!['nacional','internacional'].includes(tipo)||precio==null||precio===''||!Number.isFinite(Number(precio))||Number(precio)<=0||Number(precio)>100000000)return null;
+  const centavos=Math.round(Number(precio)*100);
+  const comprador=tipo==='internacional'?10:centavos<=500000?6:centavos<=1000000?4:3;
+  const vendedor=tipo==='internacional'?10:centavos<=500000?0:centavos<=1000000?2:3;
+  const totalCentavos=Math.round(centavos*(comprador+vendedor)/100);
+  const compradorCentavos=Math.round(centavos*comprador/100);
+  return {comprador,vendedor,total:comprador+vendedor,compradorUsd:compradorCentavos/100,vendedorUsd:(totalCentavos-compradorCentavos)/100,totalUsd:totalCentavos/100};
+}
+function importesCobroVenta(venta){
+  if(venta.aplica_comision!==true)return {generado:0,cobrado:0,pendiente:0};
+  const generado=Math.round((Number(venta.comision_usd)||0)*100);
+  let cobrado=0;
+  if(venta.tipo_operacion){
+    if(venta.comision_comprador_estado==='pagado')cobrado+=Math.round((Number(venta.comision_comprador_usd)||0)*100);
+    if(venta.comision_vendedor_estado==='pagado')cobrado+=Math.round((Number(venta.comision_vendedor_usd)||0)*100);
+  }else if(venta.comision_estado==='pagado')cobrado=generado;
+  return {generado,cobrado,pendiente:generado-cobrado};
+}
 function resumenComisiones(ventas){
-  const suma=(a,k)=>a.reduce((n,v)=>n+(Number(v[k])||0),0);
   const con=ventas.filter(v=>v.aplica_comision===true),sin=ventas.filter(v=>v.aplica_comision===false),indef=ventas.filter(v=>v.aplica_comision==null);
+  const cobros=con.map(importesCobroVenta);
+  const suma=k=>cobros.reduce((n,v)=>n+v[k],0)/100;
   const pendientes=con.filter(v=>v.comision_estado==='pendiente'),pagadas=con.filter(v=>v.comision_estado==='pagado');
-  const grid=el('div','','metricas');for(const [titulo,valor,nota] of [['Ventas vigentes',ventas.length,`${con.length} con comisión · ${sin.length} sin comisión · ${indef.length} sin definir`],['Importe registrado',monto(suma(ventas,'precio_final_usd')),`${ventas.filter(v=>v.precio_final_usd==null).length} sin precio final`],['Comisiones generadas',monto(suma(con,'comision_usd')),'Solo ventas vigentes'],['Por cobrar',monto(suma(pendientes,'comision_usd')),`${pendientes.length} pendientes`],['Cobradas',monto(suma(pagadas,'comision_usd')),`${pagadas.length} pagadas`]]){const x=el('div','','metrica');x.append(el('small',titulo),el('strong',String(valor)),el('small',nota));grid.append(x);}return grid;
+  const parciales=cobros.filter(v=>v.cobrado>0&&v.pendiente>0).length;
+  const grid=el('div','','metricas');
+  for(const [titulo,valor,nota] of [
+    ['Ventas vigentes',ventas.length,`${con.length} con comisión · ${sin.length} sin comisión · ${indef.length} sin definir`],
+    ['Importe registrado',monto(ventas.reduce((n,v)=>n+Math.round((Number(v.precio_final_usd)||0)*100),0)/100),`${ventas.filter(v=>v.precio_final_usd==null).length} sin precio final`],
+    ['Comisiones generadas',monto(suma('generado')),'Solo ventas vigentes'],
+    ['Por cobrar',monto(suma('pendiente')),`${pendientes.length} ventas pendientes · ${parciales} con cobro parcial`],
+    ['Cobradas',monto(suma('cobrado')),`${pagadas.length} ventas totalmente cobradas`]
+  ]){const x=el('div','','metrica');x.append(el('small',titulo),el('strong',String(valor)),el('small',nota));grid.append(x);}return grid;
 }
 function panelVenta(pub,venta=null){
   const panel=el('section','','panel-interior venta-form');panel.append(el('h3',venta?'Editar datos de venta':'Registrar venta de '+pub.nombre));
+  const historicaSinTipo=!!venta&&!venta.tipo_operacion;
   if(venta?.aplica_comision==null&&venta)panel.append(aviso('Comisión histórica sin definir. Indicá si corresponde antes de guardar.'));
+  if(historicaSinTipo&&venta.aplica_comision===true)panel.append(aviso('Comisión anterior: '+monto(venta.comision_usd)+' · '+(venta.comision_estado==='pagado'?'Pagada':'Pendiente')+'. No se asignó a ninguna parte. Solo guardá si corresponde aplicar el nuevo esquema; seleccioná los cobros reales.'));
   if(venta?.republicada_en)panel.append(aviso('Venta histórica: el ejemplar fue republicado. Editar estos datos no cambia su estado comercial.'));
   const form=el('form');const grid=el('div','','form-grid');
   function control(titulo,tipo,valor){const l=el('label',titulo,'form-campo');const i=el(tipo==='textarea'?'textarea':'input');if(tipo!=='textarea')i.type=tipo;i.value=valor??'';l.append(i);grid.append(l);return i;}
+  function selector(titulo,opciones,valor){const l=el('label',titulo,'form-campo');const i=el('select');for(const [v,n] of opciones){const o=el('option',n);o.value=v;i.append(o);}i.value=valor??'';l.append(i);grid.append(l);return {l,i};}
+  const tipo=selector('Tipo de operación',[['','Seleccionar tipo de operación'],['nacional','Nacional'],['internacional','Internacional']],venta?.tipo_operacion||'');tipo.i.required=true;
   const precio=control('Precio final de venta (USD)','number',venta?.precio_final_usd);precio.min='0.01';precio.max='100000000';precio.step='.01';precio.placeholder='Opcional sin comisión';
   const fecha=control('Fecha de venta','date',fechaLocal(venta?.fecha_venta||pub.vendido_en||new Date()));fecha.required=true;
-  const l=el('label','','ancho');const check=el('input');check.type='checkbox';check.checked=venta?.aplica_comision===true;l.append(check,document.createTextNode('Aplicar comisión del 6%'));grid.append(l);
-  const estadoLabel=el('label','Estado de comisión','form-campo');const estado=el('select');for(const [v,n] of [['pendiente','Pendiente de cobro'],['pagado','Pagada']]){const o=el('option',n);o.value=v;estado.append(o);}estado.value=venta?.comision_estado||'pendiente';estadoLabel.append(estado);grid.append(estadoLabel);
+  const l=el('label','','ancho');const check=el('input');check.type='checkbox';check.checked=venta?.aplica_comision===true;l.append(check,document.createTextNode('Aplicar comisión de intermediación'));grid.append(l);
+  const estados=[['','Seleccionar estado de cobro'],['pendiente','Pendiente de cobro'],['pagado','Pagada']];
+  const estadoComprador=selector('Comisión del comprador',estados,venta?.comision_comprador_estado||(historicaSinTipo&&venta.aplica_comision===true?'':'pendiente'));
+  const estadoVendedor=selector('Comisión del vendedor',estados,venta?.comision_vendedor_estado||(historicaSinTipo&&venta.aplica_comision===true?'':'pendiente'));
   const obs=control('Observaciones privadas','textarea',venta?.observaciones);obs.maxLength=5000;obs.parentElement.classList.add('ancho');
-  const total=el('div','','comision-total');function calcular(){estadoLabel.classList.toggle('oculto',!check.checked);precio.required=check.checked;total.textContent=check.checked?'Comisión (6%): '+(precio.value&&Number(precio.value)>0?monto(Math.round(Number(precio.value)*6)/100):'Ingresá el precio final'):'Sin comisión';}check.onchange=calcular;precio.oninput=calcular;calcular();
+  const total=el('div','','comision-total');total.setAttribute('aria-live','polite');
+  function calcular(){
+    const c=calcularComisionesVenta(tipo.i.value,precio.value);
+    const mostrarComprador=check.checked&&!!c,mostrarVendedor=mostrarComprador&&c.vendedor>0;
+    for(const [campo,mostrar] of [[estadoComprador,mostrarComprador],[estadoVendedor,mostrarVendedor]]){campo.l.classList.toggle('oculto',!mostrar);campo.i.disabled=!mostrar;campo.i.required=mostrar;}
+    precio.required=check.checked;
+    total.replaceChildren();
+    if(!check.checked){total.textContent='Sin comisión';return;}
+    if(!c){total.textContent='Seleccioná el tipo de operación e ingresá el precio final';return;}
+    total.append(el('strong','Comisión total ('+c.total+'%): '+monto(c.totalUsd)),el('div','Comprador ('+c.comprador+'%): '+monto(c.compradorUsd),'comision-detalle'),el('div','Vendedor ('+c.vendedor+'%): '+monto(c.vendedorUsd),'comision-detalle'));
+    const cobrado=(estadoComprador.i.value==='pagado'?Math.round(c.compradorUsd*100):0)+(mostrarVendedor&&estadoVendedor.i.value==='pagado'?Math.round(c.vendedorUsd*100):0);
+    total.append(el('div','Cobrado: '+monto(cobrado/100)+' · Por cobrar: '+monto((Math.round(c.totalUsd*100)-cobrado)/100),'comision-detalle'));
+  }
+  check.onchange=calcular;precio.oninput=calcular;tipo.i.onchange=calcular;estadoComprador.i.onchange=calcular;estadoVendedor.i.onchange=calcular;calcular();
   const acciones=el('div','','acciones');const guardar=el('button',venta?'Guardar datos de venta':'Confirmar venta');guardar.type='submit';acciones.append(guardar);const mensaje=el('p');form.append(grid,total,acciones,mensaje);panel.append(form);
-  form.onsubmit=async e=>{e.preventDefault();if(!form.reportValidity())return;if(!confirm(venta?'¿Guardar los datos de esta venta?':'¿Marcar '+pub.nombre+' como vendido?'))return;guardar.disabled=true;estadoEn(mensaje,'Guardando venta...');try{
-    // Conservar la hora original si no se cambió la fecha; nuevas fechas a mediodía de Uruguay.
-    const anterior=venta?.fecha_venta||pub.vendido_en;
-    const fechaIso=anterior&&fechaLocal(anterior)===fecha.value?anterior:fecha.value+'T12:00:00-03:00';
-    await rpc('guardar_venta_deportivos',{p_publicacion_id:pub.id,p_precio_final_usd:precio.value===''?null:Number(precio.value),p_aplica_comision:check.checked,p_comision_estado:check.checked?estado.value:null,p_fecha_venta:fechaIso,p_observaciones:obs.value,p_venta_id:venta?.id||null});
-    await abrirSeccion(seccionActual==='pausados'?'ventas':seccionActual,{publicacion:pub.id});
-  }catch(e){estadoEn(mensaje,e.message,true);guardar.disabled=false;}};return panel;
+  form.onsubmit=async e=>{e.preventDefault();calcular();if(!form.reportValidity())return;
+    const c=calcularComisionesVenta(tipo.i.value,precio.value);
+    if(check.checked&&!c){estadoEn(mensaje,'Revisá el precio final y el tipo de operación.',true);return;}
+    const confirmacion=historicaSinTipo&&venta.aplica_comision===true?'¿Actualizar esta comisión histórica al esquema seleccionado? Esto recalculará su importe y distribución.':venta?'¿Guardar los datos de esta venta?':'¿Marcar '+pub.nombre+' como vendido?';
+    if(!confirm(confirmacion))return;guardar.disabled=true;estadoEn(mensaje,'Guardando venta...');try{
+      const anterior=venta?.fecha_venta||pub.vendido_en;
+      const fechaIso=anterior&&fechaLocal(anterior)===fecha.value?anterior:fecha.value+'T12:00:00-03:00';
+      await rpc('guardar_venta_deportivos_v2',{p_publicacion_id:pub.id,p_precio_final_usd:precio.value===''?null:Number(precio.value),p_aplica_comision:check.checked,p_tipo_operacion:tipo.i.value,p_comision_comprador_estado:check.checked?estadoComprador.i.value:null,p_comision_vendedor_estado:check.checked&&c.vendedor>0?estadoVendedor.i.value:null,p_fecha_venta:fechaIso,p_observaciones:obs.value,p_venta_id:venta?.id||null});
+      await abrirSeccion(seccionActual==='pausados'?'ventas':seccionActual,{publicacion:pub.id});
+    }catch(e){estadoEn(mensaje,e.message,true);guardar.disabled=false;}};return panel;
 }
 function panelEstado(pub,venta){
   const panel=el('section','','panel-interior');panel.append(el('h3','Estado comercial'),etiquetaComercial(pub));const acciones=el('div','','acciones');const mensaje=el('p');
@@ -1676,7 +1728,20 @@ function tarjetaEjemplar(pub,contenido,opciones={},foto=null,venta=null){
 }
 function tarjetaVenta(venta,pub,contenedor,opciones){
   const tarjeta=el('article','','registro historial-venta');tarjeta.append(el('h3',pub?.nombre||'Ejemplar'),el('span',venta.republicada_en?'HISTÓRICA · REPUBLICADA':'VENTA VIGENTE','etiqueta'));
-  campo(tarjeta,'Fecha',fechaLocal(venta.fecha_venta)||'Sin registrar');campo(tarjeta,'Precio final',monto(venta.precio_final_usd));campo(tarjeta,'Comisión',venta.aplica_comision==null?'Sin definir':venta.aplica_comision?monto(venta.comision_usd)+' · '+(venta.comision_estado==='pagado'?'Pagada':'Pendiente'):'No corresponde');if(venta.observaciones)campo(tarjeta,'Observaciones privadas',venta.observaciones);
+  campo(tarjeta,'Fecha',fechaLocal(venta.fecha_venta)||'Sin registrar');campo(tarjeta,'Precio final',monto(venta.precio_final_usd));campo(tarjeta,'Operación',tipoOperacionTexto(venta.tipo_operacion));
+  if(venta.aplica_comision==null)campo(tarjeta,'Comisión','Sin definir');
+  else if(!venta.aplica_comision)campo(tarjeta,'Comisión','No corresponde');
+  else{
+    const cobros=importesCobroVenta(venta);
+    const estado=venta.comision_estado==='pagado'?'Pagada':cobros.cobrado>0?'Cobro parcial':'Pendiente';
+    campo(tarjeta,'Comisión total',monto(venta.comision_usd)+' · '+estado);
+    if(venta.tipo_operacion){
+      campo(tarjeta,'Comprador ('+venta.comision_comprador_porcentaje+'%)',monto(venta.comision_comprador_usd)+' · '+(venta.comision_comprador_estado==='pagado'?'Pagada':'Pendiente'));
+      campo(tarjeta,'Vendedor ('+venta.comision_vendedor_porcentaje+'%)',Number(venta.comision_vendedor_porcentaje)===0?'No corresponde':monto(venta.comision_vendedor_usd)+' · '+(venta.comision_vendedor_estado==='pagado'?'Pagada':'Pendiente'));
+      campo(tarjeta,'Cobrado',monto(cobros.cobrado/100));campo(tarjeta,'Por cobrar',monto(cobros.pendiente/100));
+    }else campo(tarjeta,'Distribución','Comisión histórica sin distribución registrada');
+  }
+  if(venta.observaciones)campo(tarjeta,'Observaciones privadas',venta.observaciones);
   const modo='venta-'+venta.id;const acciones=el('div','','acciones');acciones.append(boton('Editar venta y comisión',()=>abrirSeccion('ventas',{publicacion:venta.publicacion_id,modo})));if(pub)acciones.append(boton('Gestionar ejemplar',()=>abrirSeccion(estadoComercial(pub)==='en_pausa'?'pausados':'ejemplares',{publicacion:pub.id,modo:'estado'})));tarjeta.append(acciones);contenedor.append(tarjeta);
   if(pub&&opciones.publicacion===venta.publicacion_id&&opciones.modo===modo){const panel=panelVenta(pub,venta);tarjeta.append(panel);requestAnimationFrame(()=>{if(panel.isConnected)panel.scrollIntoView({block:'start'});});}
 }
@@ -1749,3 +1814,4 @@ verificarAdministrador();
 </script>
 </body>
 </html>
+
