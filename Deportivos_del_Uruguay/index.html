@@ -123,6 +123,20 @@ h1{font-size:29px}
 .header-inner{justify-content:center;text-align:center}
 nav{justify-content:center}
 }
+
+/* Pie compacto SDU */
+.pie-sdu{background:#eeeee7;color:var(--verde);border-top:1px solid #d8d5c8;padding:16px 20px;text-align:left}
+.pie-interior{max-width:1160px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.pie-marca{display:inline-flex;align-items:center;gap:10px}
+.pie-marca img{width:44px;height:44px;object-fit:contain;mix-blend-mode:multiply}
+.pie-marca span{display:flex;flex-direction:column;gap:3px}
+.pie-marca small{color:var(--gris);font-size:11px}
+.pie-marca strong{font-family:Georgia,serif;font-size:17px;line-height:1.2}
+.pie-condiciones{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;font-size:12px;color:#4b5c51}
+.pie-condiciones a:hover,.pie-marca:hover strong{text-decoration:underline}
+.pie-sdu a:focus-visible{outline:2px solid var(--verde);outline-offset:4px}
+main{padding-bottom:40px}
+@media(max-width:600px){.pie-interior{flex-direction:column;align-items:center;gap:14px}.pie-condiciones{justify-content:center;text-align:center;gap:8px 16px}.pie-sdu{padding:16px 12px}}
 </style>
 </head>
 <body>
@@ -139,15 +153,17 @@ DEPORTIVOS DEL URUGUAY
 </div>
 </header>
 <main id="contenido"></main>
-<footer>
-<strong>DEPORTIVOS DEL URUGUAY</strong>
-<a class="marca-sdu" href="https://sangresdeluruguay.com.uy/" aria-label="Ir a Sangres del Uruguay"><img src="../Photoroom_20260612_064648.png" alt="Logo de Sangres del Uruguay"><span>Una propuesta de Sangres del Uruguay</span></a>
-<small>Publicaciones y consultas gestionadas por SDU.</small>
-<p style="margin:16px 0 0;font-size:13px">
-<a href="?vista=condiciones-vendedor" data-navegar style="text-decoration:underline">Condiciones para vendedores</a>
-&nbsp;·&nbsp;
-<a href="?vista=condiciones-comprador" data-navegar style="text-decoration:underline">Condiciones para compradores</a>
-</p>
+<footer class="pie-sdu">
+  <div class="pie-interior">
+    <a class="pie-marca" href="https://sangresdeluruguay.com.uy/" aria-label="Ir a Sangres del Uruguay">
+      <img src="../Photoroom_20260612_064648.png" alt="" width="44" height="44">
+      <span><small>Una propuesta de</small><strong>Sangres del Uruguay</strong></span>
+    </a>
+    <div class="pie-condiciones" aria-label="Condiciones comerciales">
+      <a href="?vista=condiciones-vendedor" data-navegar>Condiciones para vendedores</a>
+      <a href="?vista=condiciones-comprador" data-navegar>Condiciones para compradores</a>
+    </div>
+  </div>
 </footer>
 <div id="visorFoto" class="oculto">
 <img id="visorImagen" alt="Fotografía ampliada">
@@ -323,11 +339,7 @@ ${opcionesRaza.map(([clave,n])=>`<option value="${escapar(clave)}" ${normalizarB
 <button class="boton boton-borde" id="limpiarFiltros">Limpiar filtros</button>
 </section>
 <div id="resultadosCatalogo" aria-live="polite"></div>
-<section class="panel" style="margin-top:35px;text-align:center">
-<h2>¿Querés publicar tu caballo?</h2>
-<p class="subtitulo">Enviá los datos de tu ejemplar para que nuestro equipo evalúe su publicación.</p>
-<a class="boton boton-dorado" href="?vista=solicitar" data-navegar>Vender</a>
-</section>`;
+`;
 document.getElementById("filtroCategoria").addEventListener("change",actualizarFiltros);
 document.getElementById("filtroRaza").addEventListener("change",actualizarFiltros);
 document.getElementById("filtroNombre").addEventListener("input",actualizarFiltros);
