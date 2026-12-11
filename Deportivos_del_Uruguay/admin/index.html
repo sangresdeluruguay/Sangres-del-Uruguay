@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -124,14 +123,32 @@ summary{cursor:pointer;font-weight:bold}
   .acciones button,.acciones a{flex:1 1 auto}
   header h1{font-size:23px}
 }
+
+/* Panel de administración: navegación lateral y tarjetas compactas. */
+:root{--fondo:#f3f4ef;--borde:#dce2d9}
+header{padding:18px 26px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20}
+header h1{font-size:23px;letter-spacing:.3px}header p{font-size:12px;margin-top:4px;letter-spacing:1px}
+#abrirMenu{display:none;background:transparent;padding:9px 12px}
+main{max-width:none;margin:0;padding:0}#verificacion{max-width:720px;margin:35px auto}
+#panel{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:calc(100vh - 80px)}
+#lateral{background:var(--verde);color:white;padding:22px 14px;position:sticky;top:79px;align-self:start;min-height:calc(100vh - 79px);max-height:calc(100vh - 79px);overflow:auto}
+#lateral h2{font-size:17px;margin:0 8px 6px}#correoAdmin{font-size:11px;color:#d0d9d0;overflow-wrap:anywhere;margin:0 8px 22px}
+#lateral nav{display:grid;gap:4px}#lateral a{display:flex;align-items:center;gap:10px;color:#e7eee7;text-decoration:none;padding:12px 10px;border-radius:7px;font-size:14px;line-height:1.3}
+#lateral a:hover,#lateral a.activo{background:#284b3c;color:#fff}#lateral a.activo{box-shadow:inset 3px 0 var(--dorado)}
+#lateral .grupo{font-size:10px;letter-spacing:1.5px;color:var(--dorado);margin:20px 8px 6px;text-transform:uppercase}
+#contenido{margin:24px;min-width:0;max-width:1450px;padding:24px;background:transparent;border:0}
+#contenido>h2{font: bold 29px Georgia,serif;margin-bottom:12px}.registro{background:#fff;border-color:var(--borde);box-shadow:0 2px 7px #102c2208}
+.resumen-caballo{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:20px;align-items:center}.resumen-caballo h3{font: bold 23px Georgia,serif;margin-bottom:4px}.resumen-caballo p{font-size:14px;margin:4px 0}.mini-foto{width:100%;aspect-ratio:384/245;overflow:hidden;border-radius:8px;background:#e7eae2}.mini-foto img{width:100%;height:100%;display:block;object-fit:cover;cursor:zoom-in}.mini-foto:empty::after{content:'Sin fotografía';display:grid;place-items:center;height:100%;font-size:12px;color:#647568}
+.iconos-acciones{display:flex;gap:8px;align-items:center}.icono-accion{width:43px;height:43px;padding:0;display:inline-grid;place-items:center;border-radius:8px;font-size:21px;text-decoration:none}.icono-accion svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.icono-accion:disabled{opacity:.4}.estado-venta.en-pausa{background:#fff0cc;color:#75551c;border:1px solid #ddc38c}
+.form-campo select{width:100%;padding:11px;border:1px solid #bfc6bc;border-radius:8px;background:white;color:var(--verde);font:inherit;font-weight:normal}
+.metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0 24px}.metrica{background:white;border:1px solid var(--borde);padding:17px;border-radius:10px;color:var(--verde);text-decoration:none;display:block}.metrica strong{display:block;font-size:26px;margin:6px 0}.metrica small{font-size:12px;color:#536057}.recientes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.recientes>section{background:white;border:1px solid var(--borde);border-radius:10px;padding:17px}.recientes p{border-bottom:1px solid var(--borde);padding-bottom:9px;font-size:14px}.filtro-admin{margin:8px 0 18px;max-width:460px}.filtro-admin input{width:100%}.foto-fila{align-items:flex-start;flex-wrap:wrap}.foto-fila .mini-foto{width:240px;max-width:100%}.foto-fila .mini-foto img{width:100%;height:100%;object-fit:cover}.encuadre-controles{display:grid;gap:6px;min-width:200px;flex:1}.encuadre-controles label{font-size:12px;display:grid;grid-template-columns:75px minmax(0,1fr) 42px;align-items:center}.encuadre-controles input{width:100%;accent-color:var(--verde)}.encuadre-controles select{padding:6px}.venta-form{max-width:780px}.venta-form label{display:flex;gap:8px}.venta-form input[type=checkbox]{width:auto}.venta-form .comision-total{font-size:19px;font-weight:bold;padding:12px;background:#eaf0e8;border-radius:8px}.historial-venta{border-left:3px solid var(--dorado)}.historial-venta p{font-size:14px}.panel-interior{scroll-margin-top:100px}#fondoMenu{display:none}
+@media(max-width:800px){header{padding:14px;min-height:70px}header h1{font-size:17px}#abrirMenu{display:block}#panel{display:block}#lateral{position:fixed;top:0;bottom:0;left:0;z-index:41;width:260px;max-height:none;transform:translateX(-105%);transition:transform .18s}body.menu-abierto #lateral{transform:none}body.menu-abierto #fondoMenu{display:block;position:fixed;inset:0;background:#0006;z-index:40;border:0;border-radius:0}#contenido{margin:0;padding:18px 12px}.resumen-caballo{grid-template-columns:100px minmax(0,1fr);gap:12px}.iconos-acciones{grid-column:1/-1;justify-content:flex-end}.resumen-caballo h3{font-size:19px}.registro{padding:13px}.metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.metrica strong{font-size:20px}.foto-fila .mini-foto{width:100%}}
+
 </style>
 </head>
 <body>
 
-<header>
-  <h1>DEPORTIVOS DEL URUGUAY</h1>
-  <p>Panel de administración</p>
-</header>
+<header><button id="abrirMenu" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><div><h1>DEPORTIVOS DEL URUGUAY</h1><p>ADMINISTRACIÓN · SANGRES DEL URUGUAY</p></div></header>
 
 <main>
   <section class="tarjeta" id="verificacion">
@@ -143,42 +160,23 @@ summary{cursor:pointer;font-weight:bold}
   </section>
 
   <section id="panel" class="oculto">
-    <div class="tarjeta">
-      <h2>Administrador de Deportivos</h2>
-      <p id="correoAdmin"></p>
-      <p>Seleccioná una sección para trabajar.</p>
-
-      <div class="menu">
-        <button type="button" onclick="abrirSeccion('publicaciones')">
-          Solicitudes de publicación
-        </button>
-        <button type="button" onclick="abrirSeccion('ofertas')">
-          Consultas y ofertas
-        </button>
-        <button type="button" onclick="abrirSeccion('ejemplares')">
-          Ejemplares publicados
-        </button>
-        <button type="button" onclick="abrirSeccion('ventas')">
-          Ventas realizadas
-        </button>
-      </div>
-
-      <div class="enlaces">
-        <a class="boton" href="../index.html?vista=solicitar">
-          Agregar ejemplar
-        </a>
-      </div>
-    </div>
-
-    <section class="tarjeta" id="contenido">
-      <h2>Panel principal</h2>
-      <div class="estado">Seleccioná una sección del administrador.</div>
-    </section>
-
-    <div class="enlaces">
-      <a class="boton" href="../index.html">Ver catálogo público</a>
-      <a class="boton" href="../../index.html">Volver a Sangres del Uruguay</a>
-    </div>
+    <button id="fondoMenu" type="button" aria-label="Cerrar menú"></button>
+    <aside id="lateral"><h2>Administración</h2><p id="correoAdmin"></p>
+      <nav aria-label="Administración de Deportivos">
+        <a href="?seccion=inicio" data-seccion="inicio">⌂ &nbsp; Panel principal</a>
+        <div class="grupo">Gestión</div>
+        <a href="?seccion=publicaciones" data-seccion="publicaciones">▤ &nbsp; Solicitudes pendientes</a>
+        <a href="?seccion=ofertas" data-seccion="ofertas">✉ &nbsp; Consultas y ofertas</a>
+        <a href="?seccion=ejemplares" data-seccion="ejemplares">▦ &nbsp; Ejemplares publicados</a>
+        <a href="?seccion=pausados" data-seccion="pausados">Ⅱ &nbsp; Ejemplares en pausa</a>
+        <a href="?seccion=ventas" data-seccion="ventas">✓ &nbsp; Ventas realizadas</a>
+        <a href="?seccion=agregar" data-seccion="agregar">＋ &nbsp; Agregar ejemplar</a>
+        <div class="grupo">Sitios</div>
+        <a href="../index.html">↗ &nbsp; Catálogo público</a>
+        <a href="../../index.html">← &nbsp; Volver a SDU</a>
+      </nav>
+    </aside>
+    <section class="tarjeta" id="contenido" aria-live="polite"></section>
   </section>
 </main>
 
@@ -190,7 +188,9 @@ const SUPABASE_KEY="sb_publishable_Q180CMeKmdMMVRa3WUBvIQ_0ceNY6zK";
 const WORKER_URL="https://deportivos-fotos.sangresdeluruguay.workers.dev";
 
 let tokenActual=null;
-let seccionActual="publicaciones";
+let seccionActual="inicio";
+const CATEGORIAS={raid:"Raid",endurance:"Endurance","carrera-corto":"Carrera/Corto",padrillos:"Padrillos","yeguas-madres":"Yeguas madres"};
+const ESTADOS_PUBLICADOS="publicada,publicado,aprobada,aprobado";
 let urlFotosTemporales=[];
 let cargaActual=0;
 
@@ -239,7 +239,7 @@ function estadoEn(elemento,texto,error=false){
 }
 
 function estaVendido(pub){
-  return String(pub.estado||"").toLowerCase()==="vendido";
+  return pub.estado_venta==="vendido";
 }
 
 function fechaVenta(pub){
@@ -340,7 +340,7 @@ async function verificarAdministrador(){
       "Sesión: "+(usuario.email||"Administrador");
 
     const q=new URLSearchParams(location.search);
-    await abrirSeccion(q.get("seccion")||"publicaciones",{
+    await abrirSeccion(q.get("seccion")||"inicio",{
       sinHistorial:true,
       publicacion:q.get("publicacion"),
       modo:q.get("modo")
@@ -432,6 +432,7 @@ function limpiarFotos(){
 }
 
 async function fotoAdmin(id,img){
+  const generacion=cargaActual;
   try{
     const cargar=()=>fetch(
       WORKER_URL+"/admin/fotos/"+encodeURIComponent(id),
@@ -445,7 +446,9 @@ async function fotoAdmin(id,img){
     }
     if(!r.ok)throw Error("HTTP "+r.status);
 
-    const url=URL.createObjectURL(await r.blob());
+    const blob=await r.blob();
+    if(generacion!==cargaActual)return;
+    const url=URL.createObjectURL(blob);
     urlFotosTemporales.push(url);
     img.src=url;
     img.onclick=()=>{
@@ -797,7 +800,7 @@ function panelVincularDeportivo(pub,contenedor){
       });
 
       await abrirSeccion(
-        seccionActual==="ventas"?"ventas":"ejemplares",
+        seccionActual,
         {
           sinHistorial:true,
           publicacion:pub.id,
@@ -902,12 +905,12 @@ function panelEditar(pub,contenedor){
     ["edad","Edad (años)","number"],
     ["altura_cm","Altura (cm)","number"],
     ["pelo","Pelo","text"],
-    ["categoria","Categoría","text"],
+    ["categoria","Categoría","select",true],
     ["ubicacion","Ubicación","text"],
     ["pais","País","text"],
     ["precio_usd","Precio real (USD)","number",true],
     ["propietario_nombre","Propietario","text"],
-    ["propietario_email","Correo del propietario","email",true],
+    ["propietario_email","Correo del propietario (opcional)","email"],
     ["propietario_telefono","Teléfono","text"],
     ["descripcion","Descripción","textarea"]
   ];
@@ -921,10 +924,11 @@ function panelEditar(pub,contenedor){
     );
 
     const entrada=document.createElement(
-      tipo==="textarea"?"textarea":"input"
+      tipo==="textarea"?"textarea":tipo==="select"?"select":"input"
     );
 
-    if(tipo!=="textarea")entrada.type=tipo;
+    if(tipo==="select"){for(const [valor,nombre] of Object.entries(CATEGORIAS)){const o=el("option",nombre);o.value=valor;entrada.append(o);}}
+    else if(tipo!=="textarea")entrada.type=tipo;
     entrada.name=clave;
     entrada.value=pub[clave]??"";
     entrada.required=!!obligatorio;
@@ -1011,7 +1015,7 @@ function panelEditar(pub,contenedor){
       });
 
       await abrirSeccion(
-        seccionActual==="ventas"?"ventas":"ejemplares",
+        seccionActual,
         {
           sinHistorial:true,
           publicacion:pub.id,
@@ -1062,7 +1066,7 @@ function panelEditar(pub,contenedor){
       fotosCargadas=false;
       await cargarFotos();
       estadoEn(mensajeFotos,
-        respuesta.fotos_agregadas+" fotografía(s) agregada(s) correctamente. Ahora elegí la principal y, si querés, eliminá el pedigree.");
+        respuesta.fotos_agregadas+" fotografía(s) agregada(s) correctamente. Ahora podés elegir la principal y ajustar el encuadre.");
     }catch(error){
       estadoEn(mensajeFotos,error.message,true);
     }finally{
@@ -1101,14 +1105,15 @@ function panelEditar(pub,contenedor){
         fotoAdmin(foto.id,img);
         const accionesFoto=el("div");
         accionesFoto.style.cssText="display:flex;flex-direction:column;gap:9px;align-items:flex-start";
-        if(i===0)accionesFoto.append(el("strong","Fotografía principal"));
+        const esPrincipal=foto.id===fotos.find(f=>f.aprobada===true)?.id;
+        if(esPrincipal)accionesFoto.append(el("strong","Fotografía principal"));
         const label=el("label");
         const checkFoto=document.createElement("input");
         checkFoto.type="checkbox";
         checkFoto.checked=foto.aprobada===true;
         label.append(checkFoto,document.createTextNode("Mostrar en catálogo"));
         accionesFoto.append(label);
-        if(i!==0){
+        if(!esPrincipal){
           const principal=boton("Elegir como principal",async()=>{
             if(!checkFoto.checked){
               estadoEn(mensajeFotos,"Primero marcá la foto para mostrarla y guardá las fotografías visibles.",true);
@@ -1147,7 +1152,41 @@ function panelEditar(pub,contenedor){
           }
         });
         accionesFoto.append(eliminar);
-        fila.append(img,accionesFoto);
+        const marco=el("div","","mini-foto");marco.append(img);
+        aplicarEncuadre(img,foto);
+        const ajustes=controlesEncuadre(pub,foto,img,mensajeFotos);
+        const ordenAcciones=el("div","","acciones");
+        for(const [texto,delta] of [["↑ Subir",-1],["↓ Bajar",1]]){
+          const mover=boton(texto,async()=>{
+            if(!confirm("¿Cambiar el orden de las fotografías?"))return;
+            mover.disabled=true;
+            try{const lista=[...fotos];[lista[i],lista[i+delta]]=[lista[i+delta],lista[i]];
+              for(let j=0;j<lista.length;j++){if(Number(lista[j].orden)!==j)await actualizarFoto(pub.id,lista[j].id,{orden:j});}
+              estadoEn(mensajeFotos,"Orden actualizado.");
+            }catch(error){estadoEn(mensajeFotos,"No se completó el orden: "+error.message,true);}
+            finally{fotosCargadas=false;await cargarFotos();}
+          });mover.disabled=i+delta<0||i+delta>=fotos.length;ordenAcciones.append(mover);
+        }
+        accionesFoto.append(ordenAcciones);
+        const reemplazo=document.createElement("input");reemplazo.type="file";reemplazo.accept="image/jpeg,image/png,image/webp";reemplazo.hidden=true;
+        const reemplazar=boton("Reemplazar foto",()=>reemplazo.click());
+        reemplazar.disabled=fotos.length>=8;
+        if(reemplazar.disabled)reemplazar.title="Con ocho fotos, liberá un espacio antes de reemplazar.";
+        reemplazo.onchange=async()=>{
+          const archivo=reemplazo.files?.[0];if(!archivo)return;
+          if(!confirm("¿Subir la nueva fotografía y eliminar la anterior solo si la subida se confirma?")){reemplazo.value="";return;}
+          reemplazar.disabled=true;
+          try{await subirFotosAdmin(pub.id,[archivo]);
+            const actuales=await consulta("deportivos_fotos","&publicacion_id=eq."+encodeURIComponent(pub.id));
+            const nuevas=actuales.filter(f=>!fotos.some(a=>a.id===f.id));
+            if(nuevas.length!==1)throw Error("No se pudo identificar una única foto nueva. La anterior se conserva.");
+            await actualizarFoto(pub.id,nuevas[0].id,{orden:foto.orden??i,aprobada:foto.aprobada===true});
+            await workerAdmin("/admin/eliminar-foto",{publicacion_id:pub.id,foto_id:foto.id});
+            estadoEn(mensajeFotos,"Fotografía reemplazada.");
+          }catch(error){estadoEn(mensajeFotos,error.message+" Revisá la lista antes de repetir la operación.",true);}
+          finally{fotosCargadas=false;await cargarFotos();}
+        };accionesFoto.append(reemplazo,reemplazar);
+        fila.append(marco,accionesFoto,ajustes);
         fotosLista.append(fila);
         controlesFoto.push({id:foto.id,check:checkFoto});
       }
@@ -1432,6 +1471,7 @@ function panelEditar(pub,contenedor){
 }
 
 async function mostrarSolicitud(pub,padre){
+  const generacion=cargaActual;
   const tarjeta=el("article","","registro");
   tarjeta.append(el("h3",pub.nombre||"Caballo sin nombre"));
 
@@ -1460,6 +1500,7 @@ async function mostrarSolicitud(pub,padre){
     "&order=orden.asc"
   );
 
+  if(generacion!==cargaActual)return;
   tarjeta.append(el("h3","Fotografías para aprobar"));
 
   const seleccionadas=new Set();
@@ -1550,380 +1591,146 @@ async function mostrarSolicitud(pub,padre){
   padre.append(tarjeta);
 }
 
-async function cambiarEstadoVenta(pub,vendido,botonAccion,mensaje){
-  const accion=vendido
-    ?"marcar como VENDIDO"
-    :"volver a poner EN VENTA";
-
-  if(!confirm("¿Querés "+accion+" a "+pub.nombre+"?"))return;
-
-  botonAccion.disabled=true;
-  estadoEn(mensaje,"Guardando el estado comercial...");
-
-  try{
-    await rpc("cambiar_estado_venta_deportivos",{
-      p_publicacion_id:pub.id,
-      p_vendido:vendido
-    });
-
-    await abrirSeccion(seccionActual,{
-      sinHistorial:true,
-      publicacion:pub.id
-    });
-
-  }catch(error){
-    estadoEn(mensaje,error.message,true);
-    botonAccion.disabled=false;
-  }
+function aplicarEncuadre(img,foto){
+  img.style.objectFit=foto.encuadre_ajuste==='contain'?'contain':'cover';
+  img.style.transform=`translate(${Number(foto.encuadre_x)||0}%,${Number(foto.encuadre_y)||0}%) scale(${Number(foto.encuadre_zoom)||1})`;
 }
-
-function tarjetaEjemplar(pub,contenido,opciones={}){
-  const tarjeta=el("article","","registro");
-
-  tarjeta.append(el("h3",pub.nombre||"Sin nombre"));
-
-  tarjeta.append(el(
-    "span",
-    estaVendido(pub)?"VENDIDO":"EN VENTA",
-    "estado-venta "+(estaVendido(pub)?"vendido":"en-venta")
-  ));
-
-  campo(tarjeta,"Raza",pub.raza);
-  campo(tarjeta,"Sexo",pub.sexo);
-  campo(tarjeta,"Categoría",pub.categoria);
-  campo(tarjeta,"Precio real",dinero(pub.precio_usd));
-  campo(tarjeta,"Precio reservado",pub.precio_reservado?"Sí":"No");
-
-  campo(
-    tarjeta,"Vínculo SDU",
-    pub.caballo_sdu_id
-      ?"Registro "+pub.caballo_sdu_id
-      :"Sin vincular"
-  );
-
-  campo(
-    tarjeta,"Historial deportivo",
-    pub.caballo_deportivo_id!=null
-      ?"Registro "+pub.caballo_deportivo_id
-      :"Sin vincular"
-  );
-
-  if(estaVendido(pub)){
-    tarjeta.append(el(
-      "p",
-      "Fecha de venta: "+fechaVenta(pub),
-      "estado-fecha"
-    ));
-
-    tarjeta.append(el(
-      "p",
-      "El ejemplar vendido permanece visible durante 30 días. Después se oculta del catálogo público, pero sigue disponible en administración para republicarlo.",
-      "ayuda"
-    ));
-  }
-
-  const menu=el("details","","menu-acciones");
-  menu.append(el("summary","Acciones del ejemplar"));
-
-  const acciones=el("div","","acciones");
-
-  acciones.append(
-    boton("Editar ficha y fotografías",()=>mostrarModo("editar")),
-    boton(
-      pub.caballo_sdu_id
-        ?"Cambiar vínculo SDU"
-        :"Vincular con SDU",
-      ()=>mostrarModo("vincular")
-    ),
-    boton(
-      pub.caballo_deportivo_id!=null
-        ?"Cambiar vínculo deportivo"
-        :"Vincular historial deportivo",
-      ()=>mostrarModo("deportivo")
-    ),
-    boton(
-      "Ver genealogía y descendencia",
-      ()=>mostrarModo("genealogia")
-    )
-  );
-
-  const ver=el("a","Ver ficha pública","boton");
-  ver.href="../index.html?caballo="+encodeURIComponent(pub.id);
-  ver.target="_blank";
-  ver.rel="noopener noreferrer";
-  acciones.append(ver);
-
-  menu.append(acciones);
-  tarjeta.append(menu);
-
-  const menuVenta=el("details","","menu-acciones");
-  menuVenta.append(el(
-    "summary",
-    "Estado comercial · "+(estaVendido(pub)?"VENDIDO":"EN VENTA")
-  ));
-
-  const accionesVenta=el("div","","acciones");
-  const mensajeVenta=el("p");
-  mensajeVenta.setAttribute("role","status");
-
-  if(estaVendido(pub)){
-    const republicar=boton(
-      "Volver a poner EN VENTA / Republicar",
-      ()=>cambiarEstadoVenta(
-        pub,false,republicar,mensajeVenta
-      )
-    );
-    accionesVenta.append(republicar);
-  }else{
-    const vender=boton(
-      "Marcar como VENDIDO",
-      ()=>cambiarEstadoVenta(
-        pub,true,vender,mensajeVenta
-      )
-    );
-    accionesVenta.append(vender);
-  }
-
-  menuVenta.append(accionesVenta,mensajeVenta);
-  tarjeta.append(menuVenta);
-
-  const editorContenedor=el("div","","oculto");
-  const vinculoContenedor=el("div","","oculto");
-  const deportivoContenedor=el("div","","oculto");
-  const genealogiaContenedor=el(
-    "div","","panel-interior oculto"
-  );
-
-  const editor=panelEditar(pub,editorContenedor);
-  panelVincular(pub,vinculoContenedor);
-  panelVincularDeportivo(pub,deportivoContenedor);
-
-  tarjeta.append(
-    editorContenedor,
-    vinculoContenedor,
-    deportivoContenedor,
-    genealogiaContenedor
-  );
-
-  const detalles=document.createElement("details");
-  detalles.append(el(
-    "summary","Ver todos los datos de la publicación"
-  ));
-
-  for(const [nombre,valor] of Object.entries(pub)){
-    if(nombre==="id"||nombre==="ruta_r2")continue;
-
-    campo(
-      detalles,
-      nombre,
-      nombre==="precio_usd"?dinero(valor):valor
-    );
-  }
-
-  tarjeta.append(detalles);
-  contenido.append(tarjeta);
-
-  function mostrarModo(modo,guardarRuta=true){
-    editorContenedor.classList.toggle(
-      "oculto",modo!=="editar"
-    );
-    vinculoContenedor.classList.toggle(
-      "oculto",modo!=="vincular"
-    );
-    deportivoContenedor.classList.toggle(
-      "oculto",modo!=="deportivo"
-    );
-    genealogiaContenedor.classList.toggle(
-      "oculto",modo!=="genealogia"
-    );
-
-    if(guardarRuta){
-      ruta(seccionActual,pub.id,modo);
-    }
-
-    if(modo==="editar"){
-      editor.cargarFotos();
-      editor.cargarVideos();
-    }
-
-    if(modo==="genealogia"){
-      mostrarGenealogia(pub,genealogiaContenedor);
-    }
-
-    if(guardarRuta){
-      const destino=modo==="editar"
-        ?editorContenedor
-        :modo==="vincular"
-          ?vinculoContenedor
-          :modo==="deportivo"
-            ?deportivoContenedor
-            :genealogiaContenedor;
-
-      destino.scrollIntoView({
-        behavior:"smooth",
-        block:"start"
-      });
-    }
-  }
-
-  if(
-    String(pub.id)===String(opciones.publicacion)&&
-    ["editar","vincular","deportivo","genealogia"].includes(opciones.modo)
-  ){
-    mostrarModo(opciones.modo,false);
-  }
+async function actualizarFoto(pub,id,datos){
+  const r=await authFetch('/rest/v1/deportivos_fotos?id=eq.'+encodeURIComponent(id)+'&publicacion_id=eq.'+encodeURIComponent(pub),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(datos)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!Array.isArray(j)||j.length!==1)throw Error(j?.message||'No se confirmó el cambio de fotografía.');
+  return j[0];
 }
-
+function controlesEncuadre(pub,foto,img,mensaje){
+  const panel=el('div','','encuadre-controles');panel.append(el('strong','Encuadre del catálogo'));
+  const controles={};
+  const actualizar=()=>aplicarEncuadre(img,leer());
+  function leer(){return {encuadre_zoom:Number(controles.encuadre_zoom.value),encuadre_x:Number(controles.encuadre_x.value),encuadre_y:Number(controles.encuadre_y.value),encuadre_ajuste:controles.encuadre_ajuste.value};}
+  for(const [clave,nombre,min,max,step,def] of [['encuadre_zoom','Zoom',.5,3,.05,1],['encuadre_x','Horizontal',-100,100,1,0],['encuadre_y','Vertical',-100,100,1,0]]){
+    const label=el('label',nombre);const input=el('input');input.type='range';input.min=min;input.max=max;input.step=step;input.value=foto[clave]??def;const valor=el('span',input.value);input.oninput=()=>{valor.textContent=input.value;actualizar();};controles[clave]=input;label.append(input,valor);panel.append(label);
+  }
+  const ajuste=el('select');for(const [v,n] of [['cover','Rellenar'],['contain','Foto completa']]){const o=el('option',n);o.value=v;ajuste.append(o);}ajuste.value=foto.encuadre_ajuste||'cover';ajuste.onchange=actualizar;controles.encuadre_ajuste=ajuste;panel.append(ajuste);
+  const acciones=el('div','','acciones');const guardar=boton('Guardar encuadre',async()=>{guardar.disabled=true;try{await actualizarFoto(pub.id,foto.id,leer());estadoEn(mensaje,'Encuadre guardado.');}catch(e){estadoEn(mensaje,e.message,true);}finally{guardar.disabled=false;}});
+  acciones.append(boton('Restablecer',()=>{controles.encuadre_zoom.value=1;controles.encuadre_x.value=0;controles.encuadre_y.value=0;ajuste.value='cover';for(const i of Object.values(controles))if(i.type==='range')i.dispatchEvent(new Event('input'));actualizar();}),guardar);panel.append(acciones);return panel;
+}
+function estadoComercial(pub){return estaVendido(pub)?'vendido':pub.estado_venta==='en_pausa'?'en_pausa':'en_venta';}
+function etiquetaComercial(pub){const estado=estadoComercial(pub);return el('span',{'vendido':'VENDIDO','en_pausa':'EN PAUSA','en_venta':'EN VENTA'}[estado],'estado-venta '+estado.replaceAll('_','-'));}
+function enlaceSeccion(nombre,publicacion=null,modo=null){const q=new URLSearchParams({seccion:nombre});if(publicacion)q.set('publicacion',publicacion);if(modo)q.set('modo',modo);return '?'+q;}
+function enlaceInterno(texto,seccion,pub=null,modo=null){const a=el('a',texto);a.href=enlaceSeccion(seccion,pub,modo);a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();abrirSeccion(seccion,{publicacion:pub,modo});};return a;}
+function fechaLocal(valor){if(!valor)return '';const d=new Date(valor);if(!Number.isFinite(d.getTime()))return '';return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Montevideo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}
+function monto(valor){return valor==null?'Sin registrar':'USD '+Number(valor).toLocaleString('es-UY',{maximumFractionDigits:2});}
+function resumenComisiones(ventas){
+  const suma=(a,k)=>a.reduce((n,v)=>n+(Number(v[k])||0),0);
+  const con=ventas.filter(v=>v.aplica_comision===true),sin=ventas.filter(v=>v.aplica_comision===false),indef=ventas.filter(v=>v.aplica_comision==null);
+  const pendientes=con.filter(v=>v.comision_estado==='pendiente'),pagadas=con.filter(v=>v.comision_estado==='pagado');
+  const grid=el('div','','metricas');for(const [titulo,valor,nota] of [['Ventas vigentes',ventas.length,`${con.length} con comisión · ${sin.length} sin comisión · ${indef.length} sin definir`],['Importe registrado',monto(suma(ventas,'precio_final_usd')),`${ventas.filter(v=>v.precio_final_usd==null).length} sin precio final`],['Comisiones generadas',monto(suma(con,'comision_usd')),'Solo ventas vigentes'],['Por cobrar',monto(suma(pendientes,'comision_usd')),`${pendientes.length} pendientes`],['Cobradas',monto(suma(pagadas,'comision_usd')),`${pagadas.length} pagadas`]]){const x=el('div','','metrica');x.append(el('small',titulo),el('strong',String(valor)),el('small',nota));grid.append(x);}return grid;
+}
+function panelVenta(pub,venta=null){
+  const panel=el('section','','panel-interior venta-form');panel.append(el('h3',venta?'Editar datos de venta':'Registrar venta de '+pub.nombre));
+  if(venta?.aplica_comision==null&&venta)panel.append(aviso('Comisión histórica sin definir. Indicá si corresponde antes de guardar.'));
+  if(venta?.republicada_en)panel.append(aviso('Venta histórica: el ejemplar fue republicado. Editar estos datos no cambia su estado comercial.'));
+  const form=el('form');const grid=el('div','','form-grid');
+  function control(titulo,tipo,valor){const l=el('label',titulo,'form-campo');const i=el(tipo==='textarea'?'textarea':'input');if(tipo!=='textarea')i.type=tipo;i.value=valor??'';l.append(i);grid.append(l);return i;}
+  const precio=control('Precio final de venta (USD)','number',venta?.precio_final_usd);precio.min='0.01';precio.max='100000000';precio.step='.01';precio.placeholder='Opcional sin comisión';
+  const fecha=control('Fecha de venta','date',fechaLocal(venta?.fecha_venta||pub.vendido_en||new Date()));fecha.required=true;
+  const l=el('label','','ancho');const check=el('input');check.type='checkbox';check.checked=venta?.aplica_comision===true;l.append(check,document.createTextNode('Aplicar comisión del 6%'));grid.append(l);
+  const estadoLabel=el('label','Estado de comisión','form-campo');const estado=el('select');for(const [v,n] of [['pendiente','Pendiente de cobro'],['pagado','Pagada']]){const o=el('option',n);o.value=v;estado.append(o);}estado.value=venta?.comision_estado||'pendiente';estadoLabel.append(estado);grid.append(estadoLabel);
+  const obs=control('Observaciones privadas','textarea',venta?.observaciones);obs.maxLength=5000;obs.parentElement.classList.add('ancho');
+  const total=el('div','','comision-total');function calcular(){estadoLabel.classList.toggle('oculto',!check.checked);precio.required=check.checked;total.textContent=check.checked?'Comisión (6%): '+(precio.value&&Number(precio.value)>0?monto(Math.round(Number(precio.value)*6)/100):'Ingresá el precio final'):'Sin comisión';}check.onchange=calcular;precio.oninput=calcular;calcular();
+  const acciones=el('div','','acciones');const guardar=el('button',venta?'Guardar datos de venta':'Confirmar venta');guardar.type='submit';acciones.append(guardar);const mensaje=el('p');form.append(grid,total,acciones,mensaje);panel.append(form);
+  form.onsubmit=async e=>{e.preventDefault();if(!form.reportValidity())return;if(!confirm(venta?'¿Guardar los datos de esta venta?':'¿Marcar '+pub.nombre+' como vendido?'))return;guardar.disabled=true;estadoEn(mensaje,'Guardando venta...');try{
+    // Conservar la hora original si no se cambió la fecha; nuevas fechas a mediodía de Uruguay.
+    const anterior=venta?.fecha_venta||pub.vendido_en;
+    const fechaIso=anterior&&fechaLocal(anterior)===fecha.value?anterior:fecha.value+'T12:00:00-03:00';
+    await rpc('guardar_venta_deportivos',{p_publicacion_id:pub.id,p_precio_final_usd:precio.value===''?null:Number(precio.value),p_aplica_comision:check.checked,p_comision_estado:check.checked?estado.value:null,p_fecha_venta:fechaIso,p_observaciones:obs.value,p_venta_id:venta?.id||null});
+    await abrirSeccion(seccionActual==='pausados'?'ventas':seccionActual,{publicacion:pub.id});
+  }catch(e){estadoEn(mensaje,e.message,true);guardar.disabled=false;}};return panel;
+}
+function panelEstado(pub,venta){
+  const panel=el('section','','panel-interior');panel.append(el('h3','Estado comercial'),etiquetaComercial(pub));const acciones=el('div','','acciones');const mensaje=el('p');
+  const estado=estadoComercial(pub);
+  for(const [nuevo,nombre] of [['en_venta',estado==='vendido'?'Republicar ejemplar':'Activar publicación'],['en_pausa','Pausar publicación']]){
+    if(estado===nuevo)continue;
+    const b=boton(nombre,async()=>{if(!confirm('¿'+nombre+' de '+pub.nombre+'?'+(estado==='vendido'?' La venta anterior se conservará en el historial.':'')))return;b.disabled=true;try{await rpc('establecer_estado_comercial_deportivos',{p_publicacion_id:pub.id,p_estado:nuevo});await abrirSeccion(nuevo==='en_pausa'?'pausados':'ejemplares',{publicacion:pub.id});}catch(e){estadoEn(mensaje,e.message,true);b.disabled=false;}});acciones.append(b);
+  }
+  panel.append(acciones,mensaje);if(estado==='vendido'&&!venta)panel.append(aviso('No se encontró la venta vigente. Revisá Supabase antes de editarla.',true));else panel.append(panelVenta(pub,estado==='vendido'?venta:null));return panel;
+}
+const ICONOS={editar:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4z"/>',ver:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',estado:'<path d="M3 7h18m-4-4 4 4-4 4M21 17H3m4-4-4 4 4 4"/>'};
+function iconoAccion(tipo,titulo,accion){const b=boton('',accion);b.className='icono-accion';b.title=titulo;b.setAttribute('aria-label',titulo);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONOS[tipo]+'</svg>';return b;}
+function tarjetaEjemplar(pub,contenido,opciones={},foto=null,venta=null){
+  const tarjeta=el('article','','registro');tarjeta.id='ejemplar-'+pub.id;
+  const resumen=el('div','','resumen-caballo');const mini=el('div','','mini-foto');if(foto){const img=el('img');img.alt=pub.nombre;mini.append(img);aplicarEncuadre(img,foto);fotoAdmin(foto.id,img);}
+  const info=el('div');info.append(el('h3',pub.nombre||'Sin nombre'),etiquetaComercial(pub),el('p',[CATEGORIAS[pub.categoria]||pub.categoria,pub.raza,pub.sexo].filter(Boolean).join(' · ')),el('p',dinero(pub.precio_usd)+(pub.precio_reservado?' · Reservado':'')),el('p',(pub.caballo_sdu_id?'SDU vinculado':'Sin SDU')+' · '+(pub.caballo_deportivo_id?'Historial vinculado':'Sin historial vinculado'),'ayuda'));
+  if(estaVendido(pub))info.append(el('p','Fecha de venta: '+fechaVenta(pub),'estado-fecha'));
+  const acciones=el('div','','iconos-acciones');const navegar=modo=>abrirSeccion(seccionActual,{publicacion:pub.id,modo});
+  const ver=el('a','','boton icono-accion');ver.href='../index.html?caballo='+encodeURIComponent(pub.id);ver.target='_blank';ver.rel='noopener noreferrer';ver.title='Ver ficha pública';ver.setAttribute('aria-label','Ver ficha pública');ver.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONOS.ver+'</svg>';if(estadoComercial(pub)==='en_pausa'){ver.removeAttribute('href');ver.style.opacity='.4';ver.title='Ficha oculta mientras está en pausa';ver.setAttribute('aria-disabled','true');}
+  acciones.append(iconoAccion('editar','Editar ficha',()=>navegar('editar')),ver,iconoAccion('estado','Estado comercial',()=>navegar('estado')));resumen.append(mini,info,acciones);tarjeta.append(resumen);contenido.append(tarjeta);
+  if(String(pub.id)!==String(opciones.publicacion)||!opciones.modo)return;
+  const modo=opciones.modo;const destino=el('div');tarjeta.append(destino);const nav=el('div','','acciones');for(const [m,n] of [['editar','Datos y fotografías'],['vincular','Vínculo SDU'],['deportivo','Historial deportivo'],['genealogia','Genealogía'],['estado','Estado comercial']]){const b=boton(n,()=>navegar(m));b.disabled=m===modo;nav.append(b);}nav.append(boton('Cerrar',()=>abrirSeccion(seccionActual)));destino.append(nav);
+  if(modo==='editar'){const editor=panelEditar(pub,destino);editor.cargarFotos();editor.cargarVideos();}
+  else if(modo==='vincular')panelVincular(pub,destino);
+  else if(modo==='deportivo')panelVincularDeportivo(pub,destino);
+  else if(modo==='genealogia')mostrarGenealogia(pub,destino);
+  else if(modo==='estado')destino.append(panelEstado(pub,venta));
+  requestAnimationFrame(()=>{if(destino.isConnected)destino.scrollIntoView({block:'start',behavior:'auto'});});
+}
+function tarjetaVenta(venta,pub,contenedor,opciones){
+  const tarjeta=el('article','','registro historial-venta');tarjeta.append(el('h3',pub?.nombre||'Ejemplar'),el('span',venta.republicada_en?'HISTÓRICA · REPUBLICADA':'VENTA VIGENTE','etiqueta'));
+  campo(tarjeta,'Fecha',fechaLocal(venta.fecha_venta)||'Sin registrar');campo(tarjeta,'Precio final',monto(venta.precio_final_usd));campo(tarjeta,'Comisión',venta.aplica_comision==null?'Sin definir':venta.aplica_comision?monto(venta.comision_usd)+' · '+(venta.comision_estado==='pagado'?'Pagada':'Pendiente'):'No corresponde');if(venta.observaciones)campo(tarjeta,'Observaciones privadas',venta.observaciones);
+  const modo='venta-'+venta.id;const acciones=el('div','','acciones');acciones.append(boton('Editar venta y comisión',()=>abrirSeccion('ventas',{publicacion:venta.publicacion_id,modo})));if(pub)acciones.append(boton('Gestionar ejemplar',()=>abrirSeccion(estadoComercial(pub)==='en_pausa'?'pausados':'ejemplares',{publicacion:pub.id,modo:'estado'})));tarjeta.append(acciones);contenedor.append(tarjeta);
+  if(pub&&opciones.publicacion===venta.publicacion_id&&opciones.modo===modo){const panel=panelVenta(pub,venta);tarjeta.append(panel);requestAnimationFrame(()=>{if(panel.isConnected)panel.scrollIntoView({block:'start'});});}
+}
+async function consultarTodas(tabla,filtros=''){
+  const salida=[];for(let offset=0;;offset+=500){const filas=await consulta(tabla,filtros+'&limit=500&offset='+offset);if(!Array.isArray(filas))throw Error('Respuesta inválida de '+tabla);salida.push(...filas);if(filas.length<500)return salida;}
+}
+function agregarEjemplar(contenido){
+  const panel=el('section','','registro');panel.append(el('p','Publicación directa desde administración. Los datos del propietario son privados. El correo es opcional.','ayuda'));
+  const form=el('form');const grid=el('div','','form-grid');const controles={};
+  const campos=[['nombre','Nombre del caballo','text',true,200],['raza','Raza','text',true,150],['sexo','Sexo','select',true],['categoria','Categoría','select',true],['edad','Edad (años)','number',true],['altura_cm','Altura (cm)','number'],['pelo','Pelo','text',false,100],['pais','País','text',true,100],['ubicacion','Ubicación','text',true,200],['precio_usd','Precio (USD)','number',true],['propietario_nombre','Propietario','text',true,200],['propietario_email','Correo (opcional)','email',false,254],['propietario_telefono','Teléfono','tel',true,100],['descripcion','Descripción','textarea',true,5000]];
+  for(const [k,n,t,req,max] of campos){const l=el('label',n,'form-campo'+(t==='textarea'?' ancho':''));const i=el(t==='select'?'select':t==='textarea'?'textarea':'input');if(t==='select'){const lista=k==='categoria'?Object.entries(CATEGORIAS):['Macho entero','Macho castrado','Hembra'].map(x=>[x,x]);for(const [v,nom] of [['','Seleccionar'],...lista]){const o=el('option',nom);o.value=v;i.append(o);}}else if(t!=='textarea')i.type=t;i.required=req;if(max)i.maxLength=max;if(t==='number'){i.min=k==='precio_usd'?1:0;i.max=k==='edad'?60:k==='altura_cm'?250:100000000;i.step=k==='edad'?1:k==='altura_cm'?.1:.01;}if(k==='pais')i.value='Uruguay';l.append(i);grid.append(l);controles[k]=i;}
+  const reservado=el('input');reservado.type='checkbox';const lr=el('label','','ancho');lr.append(reservado,document.createTextNode(' Precio reservado (importe obligatorio, visible solo para administración)'));grid.append(lr);
+  const lf=el('label','Fotografías (1 a 8, JPG/PNG/WebP)','form-campo ancho');const archivos=el('input');archivos.type='file';archivos.accept='image/jpeg,image/png,image/webp';archivos.multiple=true;archivos.required=true;lf.append(archivos);grid.append(lf);
+  const guardar=el('button','Publicar ejemplar');guardar.type='submit';const mensaje=el('p');form.append(grid,el('p','Máximo 15 MB por fotografía y 40 MB en total.','ayuda'),guardar,mensaje);panel.append(form);contenido.append(panel);
+  form.onsubmit=async e=>{e.preventDefault();if(!form.reportValidity())return;const fotos=Array.from(archivos.files||[]);if(!fotos.length||fotos.length>8||fotos.some(f=>!f.size||f.size>15*1024*1024)||fotos.reduce((n,f)=>n+f.size,0)>40*1024*1024){estadoEn(mensaje,'Revisá la cantidad y el tamaño de las fotos.',true);return;}const datos={precio_reservado:reservado.checked};for(const [k,,t] of campos){const v=controles[k].value.trim();datos[k]=v===''?null:t==='number'?Number(v):v;}if(!confirm('¿Publicar directamente a '+datos.nombre+'?'))return;guardar.disabled=true;estadoEn(mensaje,'Subiendo fotografías y publicando...');try{const enviar=()=>{const fd=new FormData();fd.append('publicacion',JSON.stringify(datos));for(const f of fotos)fd.append('fotos',f);return fetch(WORKER_URL+'/admin/crear',{method:'POST',headers:{Authorization:'Bearer '+tokenActual},body:fd});};let r=await enviar();if(r.status===401){await renovarSesion();r=await enviar();}const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok||!j.publicacion_id)throw Error(j.error||'No se confirmó la publicación. Revisá las solicitudes antes de reintentar.');await abrirSeccion('ejemplares',{publicacion:j.publicacion_id,modo:'editar'});}catch(e){estadoEn(mensaje,e.message,true);guardar.disabled=false;}};
+}
 async function abrirSeccion(nombre,opciones={}){
-  if(!tokenActual)return;
-
-  const validas=[
-    "publicaciones","ejemplares","ofertas","ventas"
-  ];
-
-  if(!validas.includes(nombre))nombre="publicaciones";
-
-  seccionActual=nombre;
-
-  const {
-    sinHistorial=false,
-    publicacion=null,
-    modo=null
-  }=opciones;
-
-  ruta(nombre,publicacion,modo,sinHistorial);
-  limpiarFotos();
-
-  const carga=++cargaActual;
-  const contenido=$("contenido");
-
-  const titulos={
-    publicaciones:"Solicitudes de publicación",
-    ejemplares:"Ejemplares publicados",
-    ofertas:"Consultas y ofertas",
-    ventas:"Ventas realizadas"
-  };
-
-  contenido.replaceChildren(
-    el("h2",titulos[nombre]),
-    aviso("Cargando información...")
-  );
-
+  if(!tokenActual)return;const titulos={inicio:'Panel principal',publicaciones:'Solicitudes pendientes',ejemplares:'Ejemplares publicados',pausados:'Ejemplares en pausa',ofertas:'Consultas y ofertas',ventas:'Ventas realizadas',agregar:'Agregar ejemplar'};
+  if(!Object.hasOwn(titulos,nombre))nombre='inicio';seccionActual=nombre;const {sinHistorial=false,publicacion=null,modo=null}=opciones;ruta(nombre,publicacion,modo,sinHistorial);limpiarFotos();const carga=++cargaActual;const contenido=$('contenido');
+  for(const a of document.querySelectorAll('[data-seccion]')){a.classList.toggle('activo',a.dataset.seccion===nombre);if(a.dataset.seccion===nombre)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+  contenido.replaceChildren(el('h2',titulos[nombre]),aviso('Cargando información...'));
+  const vigente='&estado=in.('+ESTADOS_PUBLICADOS+')';
   try{
-    let registros=[];
-
-    if(nombre==="publicaciones"){
-      registros=await consulta(
-        "deportivos_publicaciones",
-        "&estado=eq.pendiente"+
-        "&order=creado_en.desc&limit=100"
-      );
+    if(nombre==='agregar'){contenido.replaceChildren(el('h2',titulos[nombre]));agregarEjemplar(contenido);return;}
+    if(nombre==='publicaciones'||nombre==='ofertas'){
+      const registros=await consultarTodas(nombre==='publicaciones'?'deportivos_publicaciones':'deportivos_consultas',(nombre==='publicaciones'?'&estado=eq.pendiente':'')+'&order=creado_en.desc,id.asc');if(carga!==cargaActual)return;contenido.replaceChildren(el('h2',titulos[nombre]),el('p',registros.length+' registros','contador'));
+      if(nombre==='ofertas')contenido.append(el('p','Las consultas enviadas directamente por WhatsApp se gestionan por ese canal y no aparecen automáticamente aquí.','ayuda'));
+      if(!registros.length)contenido.append(aviso('No hay registros en esta sección.'));
+      for(const pub of registros){if(carga!==cargaActual)return;if(nombre==='publicaciones'){try{await mostrarSolicitud(pub,contenido);}catch(e){if(carga===cargaActual)contenido.append(aviso(e.message,true));}}else{const t=el('article','','registro');t.append(el('h3',pub.nombre||pub.comprador_nombre||'Consulta'));for(const [k,v] of Object.entries(pub))if(k!=='id'&&k!=='ruta_r2')campo(t,k,k==='precio_usd'?dinero(v):v);contenido.append(t);}}return;
     }
-
-    if(nombre==="ejemplares"){
-      registros=await consulta(
-        "deportivos_publicaciones",
-        "&estado=in.(publicada,aprobada,publicado,aprobado,vendido)"+
-        "&order=creado_en.desc&limit=100"
-      );
+    const [pubs,ventas]=await Promise.all([consultarTodas('deportivos_publicaciones',(nombre==='inicio'||nombre==='ventas'?'':vigente)+'&order=creado_en.desc,id.asc'),consultarTodas('deportivos_ventas','&order=fecha_venta.desc.nullslast,id.asc')]);if(carga!==cargaActual)return;
+    const porId=new Map(pubs.map(p=>[p.id,p]));const vigentes=ventas.filter(v=>!v.republicada_en);const porVenta=new Map(vigentes.map(v=>[v.publicacion_id,v]));const publicados=pubs.filter(p=>ESTADOS_PUBLICADOS.split(',').includes(p.estado));
+    contenido.replaceChildren(el('h2',titulos[nombre]));
+    if(nombre==='inicio'){
+      contenido.append(el('p','Gestión comercial y publicaciones de Deportivos del Uruguay.','ayuda'));const grid=el('div','','metricas');for(const [titulo,cantidad,seccion] of [['En venta',publicados.filter(p=>estadoComercial(p)==='en_venta').length,'ejemplares'],['Vendidos',publicados.filter(estaVendido).length,'ventas'],['En pausa',publicados.filter(p=>estadoComercial(p)==='en_pausa').length,'pausados'],['Solicitudes pendientes',pubs.filter(p=>p.estado==='pendiente').length,'publicaciones']]){const a=enlaceInterno('',seccion);a.className='metrica';a.append(el('small',titulo),el('strong',String(cantidad)));grid.append(a);}contenido.append(grid,el('h3','Ventas y comisiones'),resumenComisiones(vigentes));
+      const recientes=el('div','','recientes');const p=el('section');p.append(el('h3','Últimas publicaciones'));for(const pub of publicados.slice(0,5)){const x=el('p');x.append(enlaceInterno(pub.nombre,estadoComercial(pub)==='en_pausa'?'pausados':'ejemplares',pub.id,'editar'));p.append(x);}const v=el('section');v.append(el('h3','Últimas ventas'));for(const venta of vigentes.slice(0,5)){const x=el('p');x.append(enlaceInterno(porId.get(venta.publicacion_id)?.nombre||'Ejemplar','ventas',venta.publicacion_id,'venta-'+venta.id));v.append(x);}const c=el('section');c.append(el('h3','Últimas consultas'));recientes.append(p,v,c);contenido.append(recientes);try{const consultas=await consulta('deportivos_consultas','&order=creado_en.desc&limit=5');if(carga!==cargaActual)return;if(!consultas.length)c.append(el('p','Sin consultas registradas.'));for(const q of consultas){const x=el('p');x.append(enlaceInterno(q.comprador_nombre||q.nombre||'Consulta','ofertas'));c.append(x);}}catch(e){c.append(aviso(e.message,true));}return;
     }
-
-    if(nombre==="ventas"){
-      registros=await consulta(
-        "deportivos_publicaciones",
-        "&estado=eq.vendido"+
-        "&order=creado_en.desc&limit=100"
-      );
+    if(nombre==='ventas'){
+      contenido.append(resumenComisiones(vigentes),el('h3','Ventas vigentes'));if(!vigentes.length)contenido.append(aviso('No hay ventas vigentes.'));for(const venta of vigentes)tarjetaVenta(venta,porId.get(venta.publicacion_id),contenido,opciones);const historicas=ventas.filter(v=>v.republicada_en);if(historicas.length){contenido.append(el('h3','Historial de ejemplares republicados'),el('p','Estas ventas se conservan, pero no se suman a los totales vigentes.','ayuda'));for(const venta of historicas)tarjetaVenta(venta,porId.get(venta.publicacion_id),contenido,opciones);}return;
     }
-
-    if(nombre==="ofertas"){
-      registros=await consulta(
-        "deportivos_consultas",
-        "&order=creado_en.desc&limit=100"
-      );
-    }
-
-    if(carga!==cargaActual)return;
-
-    contenido.replaceChildren(
-      el("h2",titulos[nombre]),
-      el(
-        "p",
-        "Registros encontrados: "+registros.length,
-        "contador"
-      )
-    );
-
-    if(!registros.length){
-      contenido.append(aviso(
-        "No hay registros en esta sección."
-      ));
-      return;
-    }
-
-    if(nombre==="publicaciones"){
-      for(const pub of registros){
-        if(carga!==cargaActual)return;
-
-        try{
-          await mostrarSolicitud(pub,contenido);
-        }catch(error){
-          contenido.append(aviso(
-            "No se pudo cargar "+pub.nombre+": "+error.message,
-            true
-          ));
-        }
-      }
-    }else if(nombre==="ejemplares"||nombre==="ventas"){
-      for(const pub of registros){
-        tarjetaEjemplar(pub,contenido,opciones);
-      }
-    }else{
-      for(const registro of registros){
-        const tarjeta=el("article","","registro");
-
-        tarjeta.append(el(
-          "h3",
-          registro.nombre||
-          registro.comprador_nombre||
-          "Registro"
-        ));
-
-        for(const [nombreCampo,valor] of Object.entries(registro)){
-          if(nombreCampo==="id"||nombreCampo==="ruta_r2"){
-            continue;
-          }
-
-          campo(
-            tarjeta,
-            nombreCampo,
-            nombreCampo==="precio_usd"?dinero(valor):valor
-          );
-        }
-
-        contenido.append(tarjeta);
-      }
-    }
-
-  }catch(error){
-    if(carga!==cargaActual)return;
-
-    const mensaje=nombre==="ofertas"
-      ?"No se pudieron cargar las consultas registradas. Las consultas de WhatsApp se gestionan por el canal oficial de SDU. Detalle: "+error.message
-      :error.message;
-
-    contenido.replaceChildren(
-      el("h2",titulos[nombre]),
-      aviso(mensaje,true)
-    );
-  }
+    const lista=publicados.filter(p=>nombre==='pausados'?estadoComercial(p)==='en_pausa':estadoComercial(p)!=='en_pausa').sort((a,b)=>Number(estaVendido(a))-Number(estaVendido(b)));
+    const fotos=await consultarTodas('deportivos_fotos','&aprobada=eq.true&order=orden.asc,creado_en.asc,id.asc');if(carga!==cargaActual)return;const principales=new Map();for(const f of fotos)if(!principales.has(f.publicacion_id))principales.set(f.publicacion_id,f);
+    const filtro=el('input');filtro.type='search';filtro.className='buscador-sdu';filtro.placeholder='Buscar ejemplar por nombre';const caja=el('div','','filtro-admin');caja.append(filtro);const contador=el('p',lista.length+' ejemplares','contador');const cards=el('div');contenido.append(caja,contador,cards);if(!lista.length)cards.append(aviso('No hay ejemplares en esta sección.'));
+    for(const pub of lista)tarjetaEjemplar(pub,cards,opciones,principales.get(pub.id),porVenta.get(pub.id));
+    filtro.oninput=()=>{const q=filtro.value.trim().toLocaleLowerCase('es-UY');let n=0;for(const pub of lista){const coincide=String(pub.nombre||'').toLocaleLowerCase('es-UY').includes(q);const card=$('ejemplar-'+pub.id);if(card)card.classList.toggle('oculto',!coincide);if(coincide)n++;}contador.textContent=n+' ejemplares';};
+    if(publicacion&&!lista.some(p=>p.id===publicacion))contenido.append(aviso('El ejemplar ya no está en esta sección. Revisá su estado comercial.'));
+  }catch(e){if(carga===cargaActual)contenido.replaceChildren(el('h2',titulos[nombre]),aviso(e.message,true));}
 }
 
 window.addEventListener("popstate",()=>{
   const params=new URLSearchParams(location.search);
 
   abrirSeccion(
-    params.get("seccion")||"publicaciones",
+    params.get("seccion")||"inicio",
     {
       sinHistorial:true,
       publicacion:params.get("publicacion"),
@@ -1932,6 +1739,11 @@ window.addEventListener("popstate",()=>{
   );
 });
 
+function cerrarMenu(){document.body.classList.remove("menu-abierto");$("abrirMenu").setAttribute("aria-expanded","false");}
+$("abrirMenu").onclick=()=>{const abierto=document.body.classList.toggle("menu-abierto");$("abrirMenu").setAttribute("aria-expanded",String(abierto));};
+$("fondoMenu").onclick=cerrarMenu;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarMenu();});
+for(const a of document.querySelectorAll("[data-seccion]")){a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();cerrarMenu();abrirSeccion(a.dataset.seccion);};}
 prepararVisor();
 verificarAdministrador();
 </script>
