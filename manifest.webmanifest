@@ -1,1 +1,27 @@
-
+{
+  "id": "/",
+  "name": "Sangres del Uruguay",
+  "short_name": "SDU",
+  "description": "Registro y genealogía equina, Favoritos y Deportivos del Uruguay.",
+  "lang": "es-UY",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17233b",
+  "theme_color": "#17233b",
+  "icons": [
+    {
+      "src": "/icon-sdu-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-sdu-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
