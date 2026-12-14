@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Favoritos Live | Administración</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --navy:#17233b;
+  --gold:#c9a227;
+  --green:#15803d;
+  --red:#b91c1c;
+  --yellow:#a16207;
+  --bg:#f4f6f9;
+  --border:#dce1e8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--navy);
+  font-family:Arial,sans-serif;
+  font-size:14px;
+}
+header{
+  background:var(--navy);
+  color:white;
+  padding:18px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+header h1{margin:0;font-size:26px}
+.gold{color:var(--gold)}
+small{color:#718096}
+header small{color:#d0d5df}
+main{max-width:1600px;margin:auto;padding:20px}
+.panel{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px;
+  margin-bottom:16px;
+}
+h2,h3{margin:0 0 14px}
+button,input,select,textarea{
+  font:inherit;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:10px 12px;
+}
+input,select,textarea{background:white;color:var(--navy)}
+button{
+  background:var(--navy);
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.green{background:var(--green)}
+button.red{background:var(--red)}
+button.goldbtn{background:var(--gold);color:var(--navy)}
+button.light{background:white;color:var(--navy)}
+button.active{background:var(--gold);color:var(--navy)}
+button.mini{padding:5px 8px;font-size:12px}
+.flex{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.between{justify-content:space-between}
+.grow{flex:1}
+.clock-panel{
+  background:var(--navy);
+  color:white;
+  text-align:center;
+}
+.clock{
+  font-size:clamp(48px,8vw,90px);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:2px;
+  margin:10px 0;
+}
+.clock-panel .flex{justify-content:center}
+.countdown{font-size:22px;color:var(--gold);margin:12px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+  gap:10px;
+  margin-bottom:16px;
+}
+.stat{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:8px;
+  text-align:center;
+  padding:14px 6px;
+}
+.stat strong{display:block;font-size:28px;margin-bottom:5px}
+.stat span{font-size:12px;color:#64748b}
+.layout{
+  display:grid;
+  grid-template-columns:minmax(320px,1fr) minmax(350px,1.4fr);
+  gap:16px;
+}
+.top-button{
+  width:100%;
+  min-height:68px;
+  font-size:24px;
+  margin:10px 0;
+}
+.top-card{
+  border:1px solid var(--border);
+  border-left:5px solid var(--gold);
+  padding:12px;
+  margin:10px 0;
+  border-radius:7px;
+}
+.top-time{
+  font-size:23px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.top-card input{width:100%;margin:10px 0}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{
+  padding:10px 8px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:left;
+  font-size:13px;
+}
+th{background:#eef1f6;position:sticky;top:0}
+tr.baja{background:#fff1f2}
+.number{
+  display:inline-block;
+  min-width:32px;
+  text-align:center;
+  background:var(--navy);
+  color:white;
+  padding:6px;
+  border-radius:5px;
+  font-weight:bold;
+}
+.success{color:var(--green)}
+.danger{color:var(--red)}
+.warning{color:var(--yellow)}
+.muted{color:#64748b}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.message{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  z-index:100;
+  padding:15px 20px;
+  background:var(--navy);
+  color:white;
+  border-radius:8px;
+  max-width:90vw;
+  box-shadow:0 5px 20px #0003;
+}
+.message.error{background:var(--red)}
+.hidden,[hidden]{display:none!important}
+.login{
+  max-width:420px;
+  margin:60px auto;
+}
+.login input,.login button{width:100%;margin:7px 0}
+dialog{
+  border:0;
+  border-radius:12px;
+  padding:24px;
+  width:min(480px,94vw);
+  color:var(--navy);
+  box-shadow:0 20px 80px #0005;
+}
+dialog::backdrop{background:#0008}
+dialog label{display:block;margin:12px 0 5px}
+dialog input,dialog select,dialog textarea{width:100%}
+dialog .flex{margin-top:18px}
+#nombreSeleccionado{
+  font-size:18px;
+  font-weight:700;
+  margin:12px 0;
+}
+#operacionForm input,#operacionForm select{width:100%;margin:6px 0}
+#operacionForm button{margin-top:10px}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  main{padding:10px}
+  header{padding:14px}
+  .panel{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>Favoritos <span class="gold">LIVE</span></h1>
+    <small>Sangres del Uruguay · Administración</small>
+  </div>
+  <div class="flex">
+    <span id="conexion">Sin conexión</span>
+    <button id="salir" class="light" hidden>Cerrar sesión</button>
+  </div>
+</header>
+
+<main>
+
+<section id="login" class="panel login">
+  <h2>Acceso administrativo</h2>
+  <form id="loginForm">
+    <input id="email" type="email"
+      placeholder="Correo electrónico" required>
+    <input id="password" type="password"
+      placeholder="Contraseña" required>
+    <button type="submit">Ingresar</button>
+  </form>
+</section>
+
+<section id="app" hidden>
+
+  <div class="panel">
+    <div class="flex between">
+      <div>
+        <h2 id="competenciaNombre">Competencia</h2>
+        <span id="competenciaDetalle"></span>
+      </div>
+      <select id="competencias"></select>
+    </div>
+  </div>
+
+  <section class="panel clock-panel">
+    <div class="gold" id="modo">SIMULACIÓN</div>
+    <div class="clock" id="reloj">--:--:--</div>
+    <div id="cuentaLargada" class="countdown"></div>
+
+    <div class="flex">
+      <button class="green" id="iniciar">▶ Iniciar</button>
+      <button class="light" id="pausar">Ⅱ Pausar</button>
+
+      <select id="velocidad">
+        <option value="1">×1</option>
+        <option value="5">×5</option>
+        <option value="10">×10</option>
+        <option value="30">×30</option>
+        <option value="60">×60</option>
+      </select>
+
+      <button class="red" id="reiniciar">
+        Reiniciar simulacro
+      </button>
+    </div>
+  </section>
+
+  <section class="stats" id="estadisticas"></section>
+
+  <div class="layout">
+
+    <div>
+
+      <section class="panel">
+        <div class="flex between">
+          <h2>TOP de llegadas</h2>
+          <select id="etapaTop">
+            <option value="1">Primera etapa</option>
+            <option value="2">Segunda etapa</option>
+          </select>
+        </div>
+
+        <button id="capturarTop"
+          class="top-button goldbtn">
+          ⚑ TOP LLEGADA
+        </button>
+
+        <small>
+          Cada TOP conserva su hora aunque los números
+          se completen posteriormente.
+        </small>
+
+        <div id="topsPendientes"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Operaciones rápidas</h2>
+
+        <div class="tabs">
+          <button data-operacion="ingreso" class="active">
+            Ingreso
+          </button>
+          <button data-operacion="control">
+            Vet Check
+          </button>
+          <button data-operacion="rechequeo">
+            Rechequeo
+          </button>
+          <button data-operacion="baja">
+            Bajas
+          </button>
+        </div>
+
+        <form id="operacionForm">
+
+          <input id="numeroOperacion"
+            type="number" min="1"
+            placeholder="Número del caballo" required>
+
+          <div id="nombreSeleccionado"></div>
+
+          <div id="camposOperacion"></div>
+
+          <button type="submit" class="green">
+            ✓ Confirmar
+          </button>
+
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Rechequeos pendientes</h2>
+        <div id="rechequeos"></div>
+      </section>
+
+    </div>
+
+    <div>
+
+      <section class="panel">
+        <h2>Recuperación veterinaria</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N.º</th>
+                <th>Caballo</th>
+                <th>Etapa</th>
+                <th>Tiempo</th>
+                <th>Ingreso</th>
+              </tr>
+            </thead>
+            <tbody id="recuperacion"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Próximas largadas E2</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N.º</th>
+                <th>Caballo</th>
+                <th>Hora</th>
+                <th>Restante</th>
+              </tr>
+            </thead>
+            <tbody id="largadas"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="flex between">
+      <h2>Nómina y seguimiento general</h2>
+      <input id="buscar"
+        placeholder="Buscar número o caballo">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N.º</th>
+            <th>Caballo</th>
+            <th>Llegada E1</th>
+            <th>km/h E1</th>
+            <th>FC E1</th>
+            <th>Vet E1</th>
+            <th>Largada E2</th>
+            <th>Llegada E2</th>
+            <th>km/h E2</th>
+            <th>FC E2</th>
+            <th>General</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="nomina"></tbody>
+      </table>
+    </div>
+  </section>
+
+</section>
+
+</main>
+
+<dialog id="modal">
+  <h2 id="modalTitulo"></h2>
+  <form id="modalForm">
+    <div id="modalCampos"></div>
+    <div class="flex">
+      <button type="submit" class="green">Guardar</button>
+      <button type="button" class="light"
+        id="cerrarModal">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="mensaje" class="message" hidden></div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL =
+  "https://arsjvaueyjwntefogmqz.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_Q180CMeKmdMMVRa3WUBvIQ_0ceNY6zK";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let competenciaId = null;
+let datos = null;
+let reloj = null;
+let operacion = "ingreso";
+let sincronizando = false;
+let pendientes = {};
+let modalAccion = null;
+let mensajeTimer = null;
+let ultimaConexion = 0;
+let revision = 0;
+let relojVersion = -1;
+
+const zona = "America/Montevideo";
+
+const formatoHora = new Intl.DateTimeFormat(
+  "es-UY",
+  {
+    timeZone: zona,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }
+);
+
+function esc(valor){
+  return String(valor ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]
+  );
+}
+
+function hora(valor){
+  if(!valor) return "—";
+  const fecha = new Date(valor);
+  return Number.isNaN(fecha.getTime())
+    ? "—"
+    : formatoHora.format(fecha);
+}
+
+function promedio(valor){
+  return valor == null
+    ? "—"
+    : Number(valor).toFixed(3).replace(".",",");
+}
+
+function duracion(segundos){
+  const s = Math.max(0,Math.ceil(segundos));
+  const h = Math.floor(s/3600);
+  const m = Math.floor((s%3600)/60);
+  const r = s%60;
+  return (h ? String(h).padStart(2,"0")+":" : "")
+    + String(m).padStart(2,"0")
+    + ":" + String(r).padStart(2,"0");
+}
+
+function ahora(){
+  if(!reloj) return Date.now();
+
+  return reloj.base +
+    (reloj.pausado
+      ? 0
+      : (performance.now()-reloj.local)
+        * reloj.velocidad);
+}
+
+function restante(fecha){
+  return (new Date(fecha).getTime()-ahora())/1000;
+}
+
+function avisar(texto,error=false){
+  clearTimeout(mensajeTimer);
+  $("mensaje").textContent = texto;
+  $("mensaje").className =
+    "message"+(error?" error":"");
+  $("mensaje").hidden = false;
+  mensajeTimer = setTimeout(
+    () => $("mensaje").hidden=true,
+    5500
+  );
+}
+
+async function rpc(nombre,parametros={}){
+  const {data,error} = await db.rpc(nombre,parametros);
+  if(error) throw new Error(error.message);
+  return data;
+}
+
+async function ejecutar(accion){
+  try{
+    await accion();
+  }catch(error){
+    avisar(error.message,true);
+  }
+}
+
+function caballo(numero){
+  return datos?.participantes.find(
+    p => p.numero === Number(numero)
+  );
+}
+
+function estadoTexto(estado){
+  const estados = {
+    esperando_largada:"Esperando largada",
+    en_carrera_e1:"En carrera E1",
+    recuperacion_e1:"Recuperación E1",
+    en_chequeo_e1:"En chequeo E1",
+    ingreso_vencido_e1:"Ingreso vencido E1",
+    rechequeo_e1:"Rechequeo E1",
+    neutralizacion:"Neutralización",
+    largada_en_revision:"Largada en revisión",
+    en_carrera_e2:"En carrera E2",
+    recuperacion_e2:"Recuperación E2",
+    en_chequeo_e2:"En chequeo E2",
+    ingreso_vencido_e2:"Ingreso vencido E2",
+    rechequeo_e2:"Rechequeo E2",
+    clasificado:"Clasificado",
+    abandono:"Abandono",
+    eliminado:"Eliminado",
+    retirado:"Retirado",
+    descalificado:"Descalificado"
+  };
+
+  return estados[estado] || estado || "—";
+}
+
+function vetTexto(valor){
+  const estados = {
+    aprobado:'<span class="success">✓ Aprobado</span>',
+    observado:'<span class="success">✓ Observado</span>',
+    rechequeo:'<span class="warning">↻ Rechequeo</span>',
+    eliminado:'<span class="danger">✕ Eliminado</span>',
+    retirado:'<span class="danger">✕ Retirado</span>',
+    descalificado:'<span class="danger">✕ Descalificado</span>'
+  };
+  return estados[valor] || "—";
+}
+
+function etapaCaballo(p){
+  if(p.llegada_e2) return 2;
+  if(p.largada_e2 &&
+    ahora() >= new Date(p.largada_e2).getTime()){
+    return 2;
+  }
+  return 1;
+}
+
+function actualizarReloj(r){
+  if(Number(r.version)<relojVersion) return;
+
+  relojVersion = Number(r.version);
+
+  reloj = {
+    base:new Date(r.hora_virtual).getTime(),
+    local:performance.now(),
+    pausado:r.pausado,
+    velocidad:r.velocidad
+  };
+
+  $("velocidad").value = r.velocidad;
+  $("iniciar").disabled = !r.pausado;
+  $("pausar").disabled = r.pausado;
+}
+
+async function sincronizar(){
+  if(!competenciaId || sincronizando) return;
+
+  sincronizando = true;
+
+  const id = competenciaId;
+  const rev = revision;
+
+  try{
+    const resultado = await rpc(
+      "live_estado_competencia",
+      {p_competencia_id:id}
+    );
+
+    if(id!==competenciaId || rev!==revision) return;
+
+    datos = resultado;
+
+    actualizarReloj(datos.reloj);
+
+    ultimaConexion = Date.now();
+
+    $("conexion").textContent = "● Conectado";
+    $("conexion").style.color = "#86efac";
+
+    renderizar();
+
+  }catch(error){
+    $("conexion").textContent = "● Error de conexión";
+    $("conexion").style.color = "#fca5a5";
+    console.error(error);
+  }finally{
+    sincronizando = false;
+  }
+}
+
+async function refrescar(){
+  revision++;
+
+  while(sincronizando){
+    await new Promise(r=>setTimeout(r,50));
+  }
+
+  await sincronizar();
+}
+
+function renderizar(){
+  if(!datos) return;
+
+  const c = datos.competencia;
+
+  $("competenciaNombre").textContent = c.nombre;
+
+  $("competenciaDetalle").textContent =
+    `${c.distancia_total} km · `+
+    `${c.distancia_e1} + ${c.distancia_e2} km`;
+
+  $("modo").textContent = c.simulacion
+    ? "SIMULACIÓN PRIVADA"
+    : "COMPETENCIA";
+
+  renderEstadisticas();
+  renderTops();
+  renderNomina();
+  renderRechequeos();
+  renderMonitores();
+  actualizarNombre();
+}
+
+function renderEstadisticas(){
+  const p = datos.participantes;
+
+  const estadisticas = [
+    ["Participantes",p.length],
+    ["Llegados E1",p.filter(x=>x.llegada_e1).length],
+    ["Llegados E2",p.filter(x=>x.llegada_e2).length],
+    ["Bajas",p.filter(x=>x.baja).length],
+    ["Clasificados",p.filter(
+      x=>x.estado_actual==="clasificado"
+    ).length],
+    ["TOP pendientes",datos.tops.filter(
+      x=>x.estado==="pendiente"
+    ).length]
+  ];
+
+  $("estadisticas").innerHTML =
+    estadisticas.map(([nombre,n])=>
+      `<div class="stat">
+        <strong>${n}</strong>
+        <span>${nombre}</span>
+      </div>`
+    ).join("");
+}
+
+function renderTops(){
+  const tops = datos.tops.filter(
+    t=>t.estado==="pendiente"
+  );
+
+  const contenedor = $("topsPendientes");
+
+  const enfocado = document.activeElement;
+
+  if(enfocado &&
+    contenedor.contains(enfocado) &&
+    enfocado.tagName==="INPUT"){
+
+    const existentes = Array.from(
+      contenedor.querySelectorAll("[data-top]")
+    ).map(x=>x.dataset.top);
+
+    if(existentes.join(",")===
+      tops.map(x=>x.id).join(",")){
+      return;
+    }
+  }
+
+  contenedor.innerHTML = tops.map(t=>`
+    <div class="top-card" data-top="${t.id}">
+      <div class="flex between">
+        <span class="top-time">
+          ${hora(t.hora_capturada)}
+        </span>
+        <span class="warning">E${t.etapa} · Pendiente</span>
+      </div>
+
+      <form data-guardar-top="${t.id}">
+        <input
+          data-top-input="${t.id}"
+          autocomplete="off"
+          placeholder="17, 33, 15..."
+          value="${esc(pendientes[t.id]||"")}">
+
+        <div class="flex">
+          <button type="submit" class="green">
+            ✓ Guardar llegados
+          </button>
+          <button type="button"
+            class="light"
+            data-anular-top="${t.id}">
+            Anular TOP
+          </button>
+        </div>
+      </form>
+
+      <p class="muted">
+        Límite de ingreso:
+        ${hora(new Date(
+          new Date(t.hora_capturada).getTime()+
+          datos.competencia.recuperacion_seg*1000
+        ))}
+      </p>
+    </div>
+  `).join("") || "<p class='muted'>Sin TOP pendientes.</p>";
+
+  if(enfocado?.dataset?.topInput){
+    const nuevo = contenedor.querySelector(
+      `[data-top-input="${enfocado.dataset.topInput}"]`
+    );
+    if(nuevo) nuevo.focus();
+  }
+}
+
+function renderNomina(){
+  const filtro = $("buscar").value.trim().toLowerCase();
+
+  const lista = datos.participantes.filter(p=>
+    !filtro ||
+    String(p.numero)===filtro ||
+    p.nombre.toLowerCase().includes(filtro)
+  );
+
+  $("nomina").innerHTML = lista.map(p=>`
+    <tr class="${p.baja?"baja":""}">
+      <td><span class="number">${p.numero}</span></td>
+      <td><strong>${esc(p.nombre)}</strong></td>
+      <td>${hora(p.llegada_e1)}</td>
+      <td>${promedio(p.promedio_e1)}</td>
+      <td>${p.fc_e1??"—"}</td>
+      <td>${vetTexto(p.vet_e1)}</td>
+      <td>${hora(p.largada_e2_prevista)}</td>
+      <td>${hora(p.llegada_e2)}</td>
+      <td>${promedio(p.promedio_e2)}</td>
+      <td>${p.fc_e2??"—"}</td>
+      <td><strong>${promedio(p.promedio_general)}</strong></td>
+      <td class="${p.baja?"danger":""}">
+        ${esc(estadoTexto(p.estado_actual))}
+        ${p.baja?" · E"+p.etapa_baja:""}
+      </td>
+      <td>
+        ${p.llegada_e1_id?`
+          <button class="mini light"
+            data-editar="${p.numero}"
+            data-etapa="1">✎ E1</button>
+        `:""}
+        ${p.llegada_e2_id?`
+          <button class="mini light"
+            data-editar="${p.numero}"
+            data-etapa="2">✎ E2</button>
+        `:""}
+        ${!p.baja?`
+          <button class="mini red"
+            data-baja="${p.numero}">Baja</button>
+        `:p.baja==="abandono"?`
+          <button class="mini light"
+            data-anular-abandono="${p.baja_id}">
+            Corregir baja
+          </button>
+        `:""}
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderRechequeos(){
+  const lista = datos.participantes.filter(p=>
+    !p.baja &&
+    (p.vet_e1==="rechequeo" ||
+     p.vet_e2==="rechequeo")
+  );
+
+  $("rechequeos").innerHTML = lista.map(p=>`
+    <div class="flex between"
+      style="padding:9px 0;border-bottom:1px solid #ddd">
+      <span>
+        <strong>${p.numero}</strong>
+        ${esc(p.nombre)}
+        <small>${hora(p.horario_rechequeo)}</small>
+      </span>
+      <button class="mini"
+        data-rechequeo="${p.numero}">
+        Resolver
+      </button>
+    </div>
+  `).join("") ||
+    "<p class='muted'>Sin rechequeos pendientes.</p>";
+}
+
+function renderMonitores(){
+  if(!datos) return;
+
+  const recuperacion = [];
+
+  datos.participantes.forEach(p=>{
+    if(p.baja) return;
+
+    for(const e of [1,2]){
+      const llegada = p["llegada_e"+e];
+      const limite = p["limite_ingreso_e"+e];
+      const ingreso = p["ingreso_e"+e];
+
+      if(!llegada || !limite) continue;
+
+      const segundos = restante(limite);
+
+      if(segundos>0 || !ingreso){
+        recuperacion.push({
+          p,e,limite,ingreso,segundos
+        });
+      }
+    }
+  });
+
+  recuperacion.sort(
+    (a,b)=>new Date(a.limite)-new Date(b.limite)
+  );
+
+  $("recuperacion").innerHTML =
+    recuperacion.map(({p,e,ingreso,segundos})=>`
+      <tr>
+        <td><strong>${p.numero}</strong></td>
+        <td>${esc(p.nombre)}</td>
+        <td>E${e}</td>
+        <td class="${
+          ingreso?"success":
+          segundos<=300?"danger":
+          segundos<=600?"warning":""
+        }">
+          <strong>${duracion(segundos)}</strong>
+        </td>
+        <td>
+          ${ingreso
+            ? `<span class="success">
+                ✓ ${hora(ingreso)}
+               </span>`
+            : segundos<0
+              ? '<span class="danger">Vencido</span>'
+              : `<button class="mini green"
+                  data-ingresar="${p.numero}"
+                  data-etapa="${e}">Ingresar</button>`
+          }
+        </td>
+      </tr>
+    `).join("") ||
+    '<tr><td colspan="5">Sin ingresos pendientes</td></tr>';
+
+  const ventana = datos.competencia.ventana_largada_seg;
+
+  const largadas = datos.participantes.filter(p=>
+    !p.baja &&
+    !p.llegada_e2 &&
+    p.largada_e2_prevista &&
+    restante(p.largada_e2_prevista)<=ventana &&
+    restante(p.largada_e2_prevista)>=-5
+  ).sort((a,b)=>
+    new Date(a.largada_e2_prevista)-
+    new Date(b.largada_e2_prevista)
+  );
+
+  $("largadas").innerHTML = largadas.map(p=>{
+    const s = restante(p.largada_e2_prevista);
+    const autorizado = !!p.largada_e2;
+
+    return `
+      <tr>
+        <td><strong>${p.numero}</strong></td>
+        <td>${esc(p.nombre)}</td>
+        <td>${hora(p.largada_e2_prevista)}</td>
+        <td class="${
+          !autorizado?"warning":
+          s<=0?"success":
+          s<=10?"warning":"danger"
+        }">
+          <strong>
+            ${!autorizado
+              ? "Pendiente · "+duracion(s)
+              : s<=0
+                ? "⚑ LARGADA"
+                : duracion(s)}
+          </strong>
+        </td>
+      </tr>`;
+  }).join("") ||
+    '<tr><td colspan="4">Sin largadas próximas</td></tr>';
+}
+
+function actualizarNombre(){
+  const p = caballo($("numeroOperacion").value);
+
+  $("nombreSeleccionado").textContent = p
+    ? p.nombre
+    : $("numeroOperacion").value
+      ? "Número inexistente"
+      : "";
+}
+
+function cambiarOperacion(tipo,numero=null){
+  operacion = tipo;
+
+  document.querySelectorAll("[data-operacion]")
+    .forEach(b=>b.classList.toggle(
+      "active",b.dataset.operacion===tipo
+    ));
+
+  if(numero!==null){
+    $("numeroOperacion").value=numero;
+  }
+
+  const p = caballo($("numeroOperacion").value);
+
+  const etapa = p
+    ? etapaCaballo(p)
+    : Number($("etapaTop").value);
+
+  let html = "";
+
+  if(tipo!=="baja"){
+    html += `
+      <select id="etapaOperacion">
+        <option value="1" ${etapa===1?"selected":""}>
+          Primera etapa
+        </option>
+        <option value="2" ${etapa===2?"selected":""}>
+          Segunda etapa
+        </option>
+      </select>`;
+  }
+
+  if(tipo==="control"){
+    html += `
+      <input id="fcOperacion" type="number"
+        min="1" placeholder="Pulsaciones" required>
+
+      <select id="resolucion">
+        <option value="aprobado">Aprobado</option>
+        <option value="rechequeo">Rechequeo</option>
+        <option value="eliminado">Eliminado</option>
+        <option value="retirado">Retirado</option>
+        <option value="descalificado">Descalificado</option>
+      </select>`;
+  }
+
+  if(tipo==="rechequeo"){
+    html += `
+      <select id="resolucion">
+        <option value="aprobado">Aprobado</option>
+        <option value="observado">Observado</option>
+        <option value="eliminado">Eliminado</option>
+        <option value="retirado">Retirado</option>
+        <option value="descalificado">Descalificado</option>
+      </select>`;
+  }
+
+  if(tipo==="baja"){
+    html += `
+      <select id="resolucion">
+        <option value="abandono">Abandono</option>
+        <option value="retirado">Retirado</option>
+        <option value="eliminado">Eliminado</option>
+        <option value="descalificado">Descalificado</option>
+      </select>`;
+  }
+
+  if(tipo!=="ingreso"){
+    html += `
+      <input id="observaciones"
+        placeholder="Observación privada (opcional)">`;
+  }
+
+  $("camposOperacion").innerHTML = html;
+
+  actualizarNombre();
+
+  $("numeroOperacion").focus();
+}
+
+async function registrarIngreso(numero,etapa){
+  await rpc("live_registrar_ingreso",{
+    p_competencia_id:competenciaId,
+    p_numero:numero,
+    p_etapa:etapa
+  });
+
+  avisar(`N.º ${numero}: ingreso registrado`);
+
+  await refrescar();
+}
+
+function abrirCorreccion(numero,etapa){
+  const p = caballo(numero);
+
+  if(!p) return;
+
+  const id = p["llegada_e"+etapa+"_id"];
+  const original = p["llegada_e"+etapa];
+
+  if(!id) return;
+
+  $("modalTitulo").textContent =
+    `Corregir llegada E${etapa}`;
+
+  $("modalCampos").innerHTML = `
+    <p><strong>${esc(p.nombre)}</strong></p>
+
+    <label>Número del caballo</label>
+    <input id="editarNumero" type="number"
+      min="1" value="${p.numero}" required>
+
+    <label>Hora de llegada</label>
+    <input id="editarHora" type="time"
+      step="1" value="${hora(original)}" required>
+
+    <p class="muted">
+      Solo se modificará esta llegada individual.
+    </p>
+
+    <button type="button" class="red"
+      id="anularLlegada">
+      Anular esta llegada
+    </button>`;
+
+  $("anularLlegada").onclick = ()=>ejecutar(async()=>{
+    if(!confirm("¿Anular esta llegada individual?")) return;
+
+    await rpc("live_anular_llegada",{
+      p_llegada_id:id
+    });
+
+    $("modal").close();
+
+    await refrescar();
+
+    avisar("Llegada anulada");
+  });
+
+  modalAccion = async()=>{
+    const nuevoNumero = Number($("editarNumero").value);
+    let nuevaHora = $("editarHora").value;
+
+    if(nuevaHora.length===5) nuevaHora+=":00";
+
+    const partes = new Intl.DateTimeFormat(
+      "en-CA",{
+        timeZone:zona,
+        year:"numeric",
+        month:"2-digit",
+        day:"2-digit"
+      }
+    ).formatToParts(new Date(original));
+
+    const fecha = Object.fromEntries(
+      partes.map(x=>[x.type,x.value])
+    );
+
+    const timestamp =
+      `${fecha.year}-${fecha.month}-${fecha.day}`+
+      `T${nuevaHora}-03:00`;
+
+    await rpc("live_corregir_llegada",{
+      p_llegada_id:id,
+      p_numero:nuevoNumero,
+      p_hora:timestamp
+    });
+
+    avisar("Llegada corregida correctamente");
+  };
+
+  $("modal").showModal();
+}
+
+$("modalForm").onsubmit = e=>{
+  e.preventDefault();
+
+  ejecutar(async()=>{
+    await modalAccion();
+    $("modal").close();
+    await refrescar();
+  });
+};
+
+$("cerrarModal").onclick =
+  ()=>$("modal").close();
+
+$("loginForm").onsubmit = e=>{
+  e.preventDefault();
+
+  ejecutar(async()=>{
+    const {error} = await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+
+    if(error) throw error;
+
+    $("password").value="";
+
+    await cargarCompetencias();
+  });
+};
+
+async function cargarCompetencias(){
+  const lista = await rpc("live_mis_competencias");
+
+  if(!lista.length){
+    throw new Error(
+      "Esta cuenta no tiene competencias autorizadas"
+    );
+  }
+
+  $("competencias").innerHTML = lista.map(c=>
+    `<option value="${c.id}">
+      ${esc(c.nombre)}
+    </option>`
+  ).join("");
+
+  const solicitada = new URLSearchParams(
+    location.search
+  ).get("competencia");
+
+  competenciaId = lista.some(c=>c.id===solicitada)
+    ? solicitada
+    : lista[0].id;
+
+  $("competencias").value=competenciaId;
+  $("login").hidden=true;
+  $("app").hidden=false;
+  $("salir").hidden=false;
+
+  actualizarURL();
+
+  await refrescar();
+}
+
+function actualizarURL(){
+  const url = new URL(location.href);
+  url.searchParams.set("competencia",competenciaId);
+  history.replaceState(null,"",url);
+}
+
+$("competencias").onchange = ()=>ejecutar(async()=>{
+  competenciaId = $("competencias").value;
+  datos = null;
+  reloj = null;
+  relojVersion = -1;
+  pendientes = {};
+  actualizarURL();
+  await refrescar();
+});
+
+$("salir").onclick = ()=>ejecutar(async()=>{
+  await db.auth.signOut();
+  location.reload();
+});
+
+async function controlarReloj(accion,velocidad=null){
+  const r = await rpc("live_controlar_reloj",{
+    p_competencia_id:competenciaId,
+    p_accion:accion,
+    p_velocidad:velocidad
+  });
+
+  actualizarReloj(r);
+
+  await refrescar();
+}
+
+$("iniciar").onclick =
+  ()=>ejecutar(()=>controlarReloj("iniciar"));
+
+$("pausar").onclick =
+  ()=>ejecutar(()=>controlarReloj("pausar"));
+
+$("velocidad").onchange = ()=>ejecutar(
+  ()=>controlarReloj(
+    "velocidad",Number($("velocidad").value)
+  )
+);
+
+$("reiniciar").onclick = ()=>ejecutar(async()=>{
+  const confirmacion = prompt(
+    "Se borrarán las operaciones del simulacro. "+
+    "La nómina se conservará. Escribí REINICIAR."
+  );
+
+  if(confirmacion!=="REINICIAR") return;
+
+  await rpc("live_reiniciar_simulacro",{
+    p_competencia_id:competenciaId,
+    p_confirmacion:confirmacion
+  });
+
+  pendientes={};
+
+  await refrescar();
+
+  avisar("Simulacro reiniciado");
+});
+
+$("capturarTop").onclick = ()=>ejecutar(async()=>{
+  const t = await rpc("live_capturar_top",{
+    p_competencia_id:competenciaId,
+    p_etapa:Number($("etapaTop").value)
+  });
+
+  pendientes[t.id]="";
+
+  await refrescar();
+
+  avisar("TOP capturado: "+hora(t.hora_capturada));
+});
+
+$("topsPendientes").addEventListener("input",e=>{
+  if(e.target.dataset.topInput){
+    pendientes[e.target.dataset.topInput]=e.target.value;
+  }
+});
+
+$("topsPendientes").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  const id = e.target.dataset.guardarTop;
+
+  if(!id) return;
+
+  ejecutar(async()=>{
+    const texto = pendientes[id]||"";
+
+    const numeros = texto.trim()
+      .split(/[\s,;]+/)
+      .filter(Boolean)
+      .map(Number);
+
+    if(!numeros.length ||
+      numeros.some(n=>!Number.isInteger(n)||n<=0)){
+      throw new Error("Ingresá números válidos");
+    }
+
+    if(new Set(numeros).size!==numeros.length){
+      throw new Error("Hay números repetidos");
+    }
+
+    await rpc("live_guardar_top",{
+      p_top_id:id,
+      p_numeros:numeros
+    });
+
+    delete pendientes[id];
+
+    await refrescar();
+
+    avisar(`${numeros.length} llegadas registradas`);
+  });
+});
+
+$("numeroOperacion").oninput = ()=>{
+  actualizarNombre();
+
+  const p = caballo($("numeroOperacion").value);
+
+  if(p && $("etapaOperacion")){
+    $("etapaOperacion").value=etapaCaballo(p);
+  }
+};
+
+$("camposOperacion").addEventListener("input",e=>{
+  if(e.target.id!=="fcOperacion") return;
+
+  const supera =
+    Number(e.target.value)>datos.competencia.limite_fc;
+
+  const selector = $("resolucion");
+
+  Array.from(selector.options).forEach(o=>{
+    o.disabled = supera && o.value!=="eliminado";
+  });
+
+  if(supera) selector.value="eliminado";
+});
+
+$("operacionForm").onsubmit = e=>{
+  e.preventDefault();
+
+  ejecutar(async()=>{
+    const numero = Number($("numeroOperacion").value);
+    const p = caballo(numero);
+
+    if(!p) throw new Error("Caballo inexistente");
+
+    const etapa = Number(
+      $("etapaOperacion")?.value || etapaCaballo(p)
+    );
+
+    const resolucion = $("resolucion")?.value;
+    const observaciones = $("observaciones")?.value || null;
+
+    if(operacion==="ingreso"){
+
+      await registrarIngreso(numero,etapa);
+
+    }else if(operacion==="control"){
+
+      await rpc("live_registrar_control",{
+        p_competencia_id:competenciaId,
+        p_numero:numero,
+        p_etapa:etapa,
+        p_fc:Number($("fcOperacion").value),
+        p_resolucion:resolucion,
+        p_observaciones:observaciones
+      });
+
+    }else if(operacion==="rechequeo"){
+
+      await rpc("live_resolver_rechequeo",{
+        p_competencia_id:competenciaId,
+        p_numero:numero,
+        p_etapa:etapa,
+        p_resolucion:resolucion,
+        p_observaciones:observaciones
+      });
+
+    }else if(operacion==="baja"){
+
+      if(!confirm(
+        `¿Confirmar ${resolucion} de ${p.nombre}?`
+      )) return;
+
+      await rpc("live_registrar_baja",{
+        p_competencia_id:competenciaId,
+        p_numero:numero,
+        p_tipo:resolucion,
+        p_motivo:observaciones
+      });
+    }
+
+    $("numeroOperacion").value="";
+
+    cambiarOperacion(operacion);
+
+    await refrescar();
+
+    avisar("Operación registrada");
+  });
+};
+
+document.addEventListener("click",e=>{
+  const b = e.target.closest("button");
+  if(!b) return;
+
+  if(b.dataset.operacion){
+    cambiarOperacion(b.dataset.operacion);
+  }
+
+  if(b.dataset.editar){
+    abrirCorreccion(
+      Number(b.dataset.editar),
+      Number(b.dataset.etapa)
+    );
+  }
+
+  if(b.dataset.baja){
+    cambiarOperacion("baja",Number(b.dataset.baja));
+    $("operacionForm").scrollIntoView({
+      behavior:"smooth",block:"center"
+    });
+  }
+
+  if(b.dataset.rechequeo){
+    cambiarOperacion(
+      "rechequeo",Number(b.dataset.rechequeo)
+    );
+  }
+
+  if(b.dataset.ingresar){
+    ejecutar(()=>registrarIngreso(
+      Number(b.dataset.ingresar),
+      Number(b.dataset.etapa)
+    ));
+  }
+
+  if(b.dataset.anularTop){
+    ejecutar(async()=>{
+      if(!confirm("¿Anular este TOP pendiente?")) return;
+
+      await rpc("live_anular_top",{
+        p_top_id:b.dataset.anularTop
+      });
+
+      delete pendientes[b.dataset.anularTop];
+
+      await refrescar();
+    });
+  }
+
+  if(b.dataset.anularAbandono){
+    ejecutar(async()=>{
+      if(!confirm("¿Corregir este abandono?")) return;
+
+      await rpc("live_anular_abandono",{
+        p_baja_id:b.dataset.anularAbandono
+      });
+
+      await refrescar();
+    });
+  }
+});
+
+$("buscar").oninput = ()=>{
+  if(datos) renderNomina();
+};
+
+function tick(){
+  if(!reloj || !datos) return;
+
+  $("reloj").textContent = hora(new Date(ahora()));
+
+  const salida = restante(
+    datos.competencia.largada_programada
+  );
+
+  $("cuentaLargada").textContent = salida>0
+    ? "LARGADA EN "+duracion(salida)
+    : "● COMPETENCIA EN CURSO";
+
+  if(reloj.pausado){
+    $("cuentaLargada").textContent+=" · PAUSADO";
+  }
+
+  if(Date.now()-ultimaConexion>10000){
+    $("conexion").textContent="● Sin sincronización";
+    $("conexion").style.color="#fca5a5";
+  }
+
+  $("capturarTop").disabled =
+    salida>0 ||
+    Date.now()-ultimaConexion>10000;
+
+  renderMonitores();
+}
+
+setInterval(tick,250);
+setInterval(sincronizar,2000);
+
+async function iniciarAplicacion(){
+  cambiarOperacion("ingreso");
+
+  const {data} = await db.auth.getSession();
+
+  if(data.session){
+    await cargarCompetencias();
+  }
+}
+
+iniciarAplicacion().catch(
+  error=>avisar(error.message,true)
+);
+
+</script>
+
+</body>
+</html>
