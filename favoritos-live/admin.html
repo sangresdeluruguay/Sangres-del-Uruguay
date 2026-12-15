@@ -553,7 +553,7 @@ function estadoTexto(estado){
     esperando_largada:"Esperando largada",
     en_carrera_e1:"En carrera E1",
     recuperacion_e1:"Recuperación E1",
-    en_chequeo_e1:"En chequeo E1",
+    en_chequeo_e1:"En Vet Check",
     ingreso_vencido_e1:"Ingreso vencido E1",
     rechequeo_e1:"Rechequeo E1",
     neutralizacion:"Neutralización",
@@ -878,7 +878,7 @@ function renderMonitores(){
       const limite = p["limite_ingreso_e"+e];
       const ingreso = p["ingreso_e"+e];
 
-      if(!llegada || !limite) continue;
+      if(!llegada || !limite || ingreso) continue;
 
       const segundos = restante(limite);
 
@@ -909,7 +909,7 @@ function renderMonitores(){
         <td>
           ${ingreso
             ? `<span class="success">
-                ✓ ${hora(ingreso)}
+                En Vet Check
                </span>`
             : segundos<0
               ? '<span class="danger">Vencido</span>'
@@ -921,7 +921,7 @@ function renderMonitores(){
       </tr>
     `).join("") ||
     '<tr><td colspan="5">Sin ingresos pendientes</td></tr>';
-  if(!$("recuperacion").contains(document.activeElement)) $("recuperacion").innerHTML=recHTML;
+  if($("recuperacion").innerHTML!==recHTML) $("recuperacion").innerHTML=recHTML;
 
   const ventana = datos.competencia.ventana_largada_seg;
 
