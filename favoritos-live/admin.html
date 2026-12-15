@@ -199,6 +199,7 @@ dialog .flex{margin-top:18px}
   header{padding:14px}
   .panel{padding:12px}
 }
+header{padding:10px 18px} main{padding:12px} .clock{font-size:clamp(40px,5vw,64px);margin:3px} .clock-panel{padding:10px} .countdown{margin:5px;font-size:16px} .stat{padding:7px} .stat strong{font-size:22px} .panel{padding:12px;margin-bottom:10px} #vistas{position:sticky;top:0;z-index:5} .top-button{min-height:85px} .success{font-weight:bold}
 </style>
 </head>
 
@@ -263,6 +264,7 @@ dialog .flex{margin-top:18px}
     </div>
   </section>
 
+  <nav class="panel flex" id="vistas"><button data-vista="todo">Todo</button><button data-vista="llegadas">Llegadas</button><button data-vista="vet">Veterinaria / bajas</button><button data-vista="seguimiento">Seguimiento</button><button data-vista="nomina">Nómina</button></nav>
   <section class="stats" id="estadisticas"></section>
 
   <div class="layout">
@@ -393,7 +395,7 @@ dialog .flex{margin-top:18px}
             <th>Largada E2</th>
             <th>Llegada E2</th>
             <th>km/h E2</th>
-            <th>FC E2</th>
+            <th>Puesto</th>
             <th>General</th>
             <th>Estado</th>
             <th>Acciones</th>
@@ -561,6 +563,7 @@ function estadoTexto(estado){
     en_chequeo_e2:"En chequeo E2",
     ingreso_vencido_e2:"Ingreso vencido E2",
     rechequeo_e2:"Rechequeo E2",
+    finalizado:"✓ Finalizado",
     clasificado:"Clasificado",
     abandono:"Abandono",
     eliminado:"Eliminado",
@@ -655,6 +658,23 @@ async function refrescar(){
   await sincronizar();
 }
 
+function aplicarVista(v){
+  const layout=document.querySelector('.layout');
+  const [izq,der]=layout.children;
+  const [top,vet,recheck]=izq.children;
+  const nomina=$('nomina').closest('section');
+  top.hidden=!['todo','llegadas'].includes(v);
+  vet.hidden=recheck.hidden=!['todo','vet'].includes(v);
+  izq.hidden=!['todo','llegadas','vet'].includes(v);
+  der.hidden=!['todo','seguimiento'].includes(v);
+  layout.hidden=v==='nomina';
+  layout.style.gridTemplateColumns=v==='todo'?'':'1fr';
+  nomina.hidden=!['todo','nomina'].includes(v);
+  document.querySelectorAll('[data-vista]').forEach(b=>b.classList.toggle('active',b.dataset.vista===v));
+}
+$('vistas').onclick=e=>{const v=e.target.dataset.vista;if(!v)return;const u=new URL(location.href);u.searchParams.set('vista',v);history.pushState(null,'',u);aplicarVista(v);};
+window.addEventListener('popstate',()=>aplicarVista(new URLSearchParams(location.search).get('vista')||'todo'));
+aplicarVista(new URLSearchParams(location.search).get('vista')||'todo');
 function renderizar(){
   if(!datos) return;
 
@@ -686,8 +706,8 @@ function renderEstadisticas(){
     ["Llegados E1",p.filter(x=>x.llegada_e1).length],
     ["Llegados E2",p.filter(x=>x.llegada_e2).length],
     ["Bajas",p.filter(x=>x.baja).length],
-    ["Clasificados",p.filter(
-      x=>x.estado_actual==="clasificado"
+    ["Finalizados",p.filter(
+      x=>x.estado_actual==="finalizado"
     ).length],
     ["TOP pendientes",datos.tops.filter(
       x=>x.estado==="pendiente"
@@ -755,8 +775,7 @@ function renderTops(){
       </form>
 
       <p class="muted">
-        Límite de ingreso:
-        ${hora(new Date(
+        ${t.etapa===2 ? "Llegada final" : "Límite de ingreso: "+hora(new Date(
           new Date(t.hora_capturada).getTime()+
           datos.competencia.recuperacion_seg*1000
         ))}
@@ -792,9 +811,9 @@ function renderNomina(){
       <td>${hora(p.largada_e2_prevista)}</td>
       <td>${hora(p.llegada_e2)}</td>
       <td>${promedio(p.promedio_e2)}</td>
-      <td>${p.fc_e2??"—"}</td>
+      <td>${p.puesto??"—"}</td>
       <td><strong>${promedio(p.promedio_general)}</strong></td>
-      <td class="${p.baja?"danger":""}">
+      <td class="${p.baja?"danger":p.llegada_e2?"success":""}">
         ${esc(estadoTexto(p.estado_actual))}
         ${p.baja?" · E"+p.etapa_baja:""}
       </td>
@@ -809,7 +828,7 @@ function renderNomina(){
             data-editar="${p.numero}"
             data-etapa="2">✎ E2</button>
         `:""}
-        ${!p.baja?`
+        ${!p.baja && !p.llegada_e2?`
           <button class="mini red"
             data-baja="${p.numero}">Baja</button>
         `:p.baja==="abandono"?`
@@ -826,8 +845,7 @@ function renderNomina(){
 function renderRechequeos(){
   const lista = datos.participantes.filter(p=>
     !p.baja &&
-    (p.vet_e1==="rechequeo" ||
-     p.vet_e2==="rechequeo")
+    p.vet_e1==="rechequeo"
   );
 
   $("rechequeos").innerHTML = lista.map(p=>`
@@ -855,7 +873,7 @@ function renderMonitores(){
   datos.participantes.forEach(p=>{
     if(p.baja) return;
 
-    for(const e of [1,2]){
+    for(const e of [1]){
       const llegada = p["llegada_e"+e];
       const limite = p["limite_ingreso_e"+e];
       const ingreso = p["ingreso_e"+e];
@@ -876,8 +894,7 @@ function renderMonitores(){
     (a,b)=>new Date(a.limite)-new Date(b.limite)
   );
 
-  $("recuperacion").innerHTML =
-    recuperacion.map(({p,e,ingreso,segundos})=>`
+  const recHTML = recuperacion.map(({p,e,ingreso,segundos})=>`
       <tr>
         <td><strong>${p.numero}</strong></td>
         <td>${esc(p.nombre)}</td>
@@ -887,7 +904,7 @@ function renderMonitores(){
           segundos<=300?"danger":
           segundos<=600?"warning":""
         }">
-          <strong>${duracion(segundos)}</strong>
+          <strong data-deadline="${limite}">${duracion(segundos)}</strong>
         </td>
         <td>
           ${ingreso
@@ -904,6 +921,7 @@ function renderMonitores(){
       </tr>
     `).join("") ||
     '<tr><td colspan="5">Sin ingresos pendientes</td></tr>';
+  if(!$("recuperacion").contains(document.activeElement)) $("recuperacion").innerHTML=recHTML;
 
   const ventana = datos.competencia.ventana_largada_seg;
 
@@ -974,18 +992,6 @@ function cambiarOperacion(tipo,numero=null){
     : Number($("etapaTop").value);
 
   let html = "";
-
-  if(tipo!=="baja"){
-    html += `
-      <select id="etapaOperacion">
-        <option value="1" ${etapa===1?"selected":""}>
-          Primera etapa
-        </option>
-        <option value="2" ${etapa===2?"selected":""}>
-          Segunda etapa
-        </option>
-      </select>`;
-  }
 
   if(tipo==="control"){
     html += `
@@ -1347,9 +1353,8 @@ $("operacionForm").onsubmit = e=>{
 
     if(!p) throw new Error("Caballo inexistente");
 
-    const etapa = Number(
-      $("etapaOperacion")?.value || etapaCaballo(p)
-    );
+    const etapa = 1;
+    if(operacion!=="baja" && p.llegada_e2) throw new Error("Caballo finalizado");
 
     const resolucion = $("resolucion")?.value;
     const observaciones = $("observaciones")?.value || null;
@@ -1495,7 +1500,8 @@ function tick(){
     salida>0 ||
     Date.now()-ultimaConexion>10000;
 
-  renderMonitores();
+  document.querySelectorAll("[data-start]").forEach(el=>{const t=restante(el.dataset.start);el.textContent=el.dataset.authorized!=="true"?"Pendiente · "+duracion(t):t<=0?"⚑ LARGADA":duracion(t);});
+  document.querySelectorAll("[data-deadline]").forEach(el=>el.textContent=duracion(restante(el.dataset.deadline)));
 }
 
 setInterval(tick,250);
