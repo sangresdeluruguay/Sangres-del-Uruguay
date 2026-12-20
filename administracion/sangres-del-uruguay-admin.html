@@ -3769,6 +3769,113 @@ function obtenerUrlFotoSDU(fotoPath, caballoId, tipo) {
       .join("/");
 }
 
+async function seleccionarFotoPublicaSDU(
+  nombreCaballo,
+  tipo,
+  caballoId
+) {
+  const id = Number(caballoId);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    alert("No se encontró el ID del caballo.");
+    return;
+  }
+
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/jpeg,image/png,image/webp";
+  input.style.cssText = "position:fixed;left:-9999px;width:1px;height:1px;";
+
+  document.body.appendChild(input);
+
+  input.onchange = async function () {
+    try {
+      const archivo = input.files?.[0];
+      if (!archivo) return;
+
+      if (
+        !["image/jpeg", "image/png", "image/webp"]
+          .includes(archivo.type)
+      ) {
+        throw new Error("Seleccioná una imagen JPG, PNG o WebP.");
+      }
+
+      if (archivo.size > 15 * 1024 * 1024) {
+        throw new Error("La foto no puede superar los 15 MB.");
+      }
+
+      const datos = new FormData();
+
+      datos.append("foto", archivo);
+      datos.append("caballo_nombre", nombreCaballo);
+
+      if (tipo === "DEPORTIVO") {
+        datos.append("caballo_deportivo_id", String(id));
+        datos.append("caballo_registro", "DEPORTIVO");
+      } else {
+        datos.append("caballo_id", String(id));
+      }
+
+      const respuesta = await fetch(SDU_FOTOS_API, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY
+        },
+        body: datos
+      });
+
+      const texto = await respuesta.text();
+      let resultado;
+
+      try {
+        resultado = JSON.parse(texto);
+      } catch {
+        throw new Error("Respuesta inválida del servidor.");
+      }
+
+      if (!respuesta.ok || resultado.correcto !== true) {
+        throw new Error(
+          resultado.error || "No se pudo guardar la fotografía (HTTP " + respuesta.status + ")."
+        );
+      }
+
+      alert(
+        "✅ Fotografía enviada. Quedará pendiente de aprobación."
+      );
+
+    } catch (error) {
+      console.error(error);
+      alert("No se pudo subir: " + error.message);
+    } finally {
+      input.remove();
+    }
+  };
+
+  input.addEventListener("cancel", () => input.remove(), {once:true});
+  input.click();
+}
+
+async function proponerFotoCaballo(nombreCaballo, caballoId) {
+  return seleccionarFotoPublicaSDU(
+    nombreCaballo,
+    "GENEALOGICO",
+    caballoId
+  );
+}
+
+async function proponerFotoCaballoDeportivo(
+  nombreCodificado,
+  caballoDeportivoId
+) {
+  const nombreCaballo = decodeURIComponent(nombreCodificado);
+
+  return seleccionarFotoPublicaSDU(
+    nombreCaballo,
+    "DEPORTIVO",
+    caballoDeportivoId
+  );
+}
+
 function abrirLogin() {
   const email = prompt("Email de administrador:");
   if (!email) return;
@@ -6714,6 +6821,10 @@ if (
     alert("El caballo necesita un nombre.");
     return;
   }
+  if (!document.getElementById("nuevoSexo").value) {
+    alert("Seleccioná el sexo antes de registrar el caballo.");
+    return;
+  }
 /* =========================================
    RESOLVER CRIADOR
    Puede tener número SDU o ser histórico
@@ -7298,7 +7409,8 @@ onclick="registrarCaballoProvisional('${encodeURIComponent(nombre)}', ${Number(c
 
           
 
-        </div>
+        <button type="button" class="boton-proponer-foto" data-nombre="${escapar(nombre)}" data-id="${Number(caballoDeportivo.id)}" onclick="seleccionarFotoPublicaSDU(this.dataset.nombre,'DEPORTIVO',this.dataset.id)">📷 ${caballoDeportivo.foto_path ? 'Proponer cambio de foto' : 'Subir foto'}</button>
+</div>
 
         <div class="tabla-ficha">
 
@@ -7701,6 +7813,10 @@ onclick="registrarCaballoProvisional('${encodeURIComponent(nombre)}', ${Number(c
   }
 }
     
+function filtroLogicoSDU(valor) {
+  return encodeURIComponent('"' + String(valor).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"');
+}
+
 async function buscarCaballo() {
   const nombre =
   document
@@ -7735,13 +7851,14 @@ const url =
   SUPABASE_URL +
   "/rest/v1/Caballos?select=*" +
   "&or=(" +
-    "Nombre.ilike." + encodeURIComponent(patronBusqueda) + "," +
-    "nombre_registro_sdu.ilike." + encodeURIComponent(patronBusqueda) + "," +
-    "nombre_deportivo_sdu.ilike." + encodeURIComponent(patronBusqueda) +
+    "Nombre.ilike." + filtroLogicoSDU(patronBusqueda) + "," +
+    "nombre_registro_sdu.ilike." + filtroLogicoSDU(patronBusqueda) + "," +
+    "nombre_deportivo_sdu.ilike." + filtroLogicoSDU(patronBusqueda) +
   ")" +
   "&order=Nacimiento.desc.nullslast";
     
     const respuesta = await fetch(url, {
+      cache: "no-store",
       headers: {
         apikey: SUPABASE_KEY,
         Authorization: "Bearer " + SUPABASE_KEY
@@ -8606,6 +8723,7 @@ alt="${escapar(caballo.Nombre)}"
   `}
 
   
+<button type="button" class="boton-proponer-foto" data-nombre="${escapar(caballo.Nombre)}" data-id="${Number(caballo.id)}" onclick="proponerFotoCaballo(this.dataset.nombre,this.dataset.id)">📷 ${caballo.foto_path ? 'Proponer cambio de foto' : 'Subir foto'}</button>
 </div>
 
 <div class="tabla-ficha">
