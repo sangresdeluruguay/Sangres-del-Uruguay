@@ -1632,7 +1632,7 @@ function fechaLarga(fecha) {
 
 function nombreEstado(estado) {
     const mapa = {
-        borrador: "Borrador",
+        borrador: "Próximamente",
         votacion_abierta: "Votación abierta",
         votacion_cerrada: "Votación cerrada",
         resultado_provisorio: "Resultado provisorio",
@@ -1935,7 +1935,18 @@ function anioTemporadaActual() {
     );
 }
 
-function agrupadasPorFecha(competencias) {
+function fechaHoyUY() {
+    const partes = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Montevideo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const v = Object.fromEntries(partes.map(p => [p.type,p.value]));
+    return `${v.year}-${v.month}-${v.day}`;
+}
+
+function esCalendarioPublico(c) {
+    return c.estado !== "borrador" ||
+        (c.archivo_origen === "calendario_2027_preliminar" && !!c.fecha);
+}
+
+function agrupadasPorFecha(competencias, ascendente = false) {
     const grupos = new Map();
 
     competencias.forEach(competencia => {
@@ -1949,12 +1960,12 @@ function agrupadasPorFecha(competencias) {
     });
 
     return [...grupos.entries()].sort(
-        (a,b) => b[0].localeCompare(a[0])
+        (a,b) => ascendente ? a[0].localeCompare(b[0]) : b[0].localeCompare(a[0])
     );
 }
 
-function renderGrupos(competencias, maxGrupos = Infinity) {
-    return agrupadasPorFecha(competencias)
+function renderGrupos(competencias, maxGrupos = Infinity, ascendente = false) {
+    return agrupadasPorFecha(competencias, ascendente)
         .slice(0, maxGrupos)
         .map(([fecha, carreras]) => `
             <section class="grupo-fecha">
@@ -1999,7 +2010,7 @@ function accesoTemporada(
 
             <p>
                 ${proxima
-                    ? "Próxima temporada · Se mostrarán las carreras cuando sean publicadas"
+                    ? "Próxima temporada · Calendario y competencias programadas"
                     : "Competencias, resultados y estadísticas deportivas"}
             </p>
 
@@ -3869,6 +3880,7 @@ async function mostrarEstadisticasTemporada(
 
     const oficiales = competencias.filter(c =>
         c.estado === "resultado_definitivo" &&
+        String(c.fecha || "").slice(0,4) === String(anio) &&
         categoriaDistanciaEstadistica(c) === tipo
     );
 
@@ -4026,9 +4038,7 @@ async function mostrarInicio() {
 
         actualizarMenu(competencias);
 
-        const visibles = competencias.filter(
-            c => c.estado !== "borrador"
-        );
+        const visibles = competencias.filter(esCalendarioPublico);
 
         const actual = anioTemporadaActual();
 
@@ -4081,7 +4091,7 @@ async function mostrarInicio() {
                 ` +
                 (
                     delAnio.length
-                        ? renderGrupos(delAnio)
+                        ? renderGrupos(delAnio, Infinity, anio >= actual)
                         : `
                             <div class="mensaje">
                                 Todavía no hay competencias
@@ -4117,8 +4127,15 @@ async function mostrarInicio() {
             abiertas.map(c => String(c.id))
         );
 
+        const hoy = fechaHoyUY();
+        const proximas = visibles.filter(c => c.fecha >= hoy &&
+            c.estado !== "resultado_definitivo" && c.estado !== "resultado_provisorio" &&
+            !idsAbiertas.has(String(c.id)))
+            .sort((a,b) => a.fecha.localeCompare(b.fecha) || a.id-b.id).slice(0,3);
         const recientes = visibles.filter(c =>
-            !idsAbiertas.has(String(c.id))
+            String(c.fecha || "").slice(0,4) === String(actual) &&
+            c.fecha <= hoy && c.estado !== "borrador" &&
+            !idsAbiertas.has(String(c.id)) && !proximas.some(p => p.id === c.id)
         );
 
         app.innerHTML =
@@ -4145,6 +4162,12 @@ async function mostrarInicio() {
                         </div>
                     `
                 }
+
+                <div class="cabecera-bloque"><div>
+                    <h2>Próximas competencias</h2>
+                    <p>Calendario sujeto a confirmación oficial.</p>
+                </div></div>
+                ${proximas.length ? renderGrupos(proximas, Infinity, true) : '<div class="mensaje">No hay próximas competencias programadas.</div>'}
 
                 ${recientes.length
                     ? `
@@ -4248,7 +4271,7 @@ function tarjetaCompetencia(competencia) {
 
                 ${competencia.localidad
                     ? escapar(competencia.localidad) + "<br>"
-                    : ""}
+                    : competencia.club ? escapar(competencia.club) + "<br>" : ""}
 
                 ${competencia.distancia_km
                     ? escapar(competencia.distancia_km) + " km"
@@ -4266,7 +4289,7 @@ function tarjetaCompetencia(competencia) {
 
                 ${esAbierta
                     ? "Ver competencia y votar"
-                    : "Ver competencia"} →
+                    : estado === "borrador" ? "Ver información" : "Ver competencia"} →
 
             </span>
 
@@ -4301,7 +4324,7 @@ async function mostrarRaid(competenciaId) {
 
         if (
             !competencia ||
-            competencia.estado === "borrador"
+            !esCalendarioPublico(competencia)
         ) {
 
             app.innerHTML = `
@@ -4312,6 +4335,12 @@ async function mostrarRaid(competenciaId) {
 
             return;
 
+        }
+
+        if (competencia.estado === "borrador") {
+            const anio = Number(String(competencia.fecha).slice(0,4));
+            app.innerHTML = pestanasTemporada(anio, "temporada") + cabeceraPortada(nombreCompetencia(competencia.nombre), fechaLarga(competencia.fecha)) + `<section class="tarjeta"><div class="meta">${escapar(competencia.club || "")} · ${escapar(competencia.distancia_km || "-")} km</div><div class="mensaje">Nómina pendiente de publicación. Fecha sujeta a confirmación oficial.</div></section>`;
+            return;
         }
 
         const cierreVotacion = new Date(
