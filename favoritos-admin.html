@@ -1144,6 +1144,8 @@ function tarjetaCompetencia(c){
           ?" · "+escapar(c.distancia_km)+" km":""}
         ${c.localidad
           ?" · "+escapar(c.localidad):""}
+        ${c.club?"<br>"+escapar(c.club):""}
+        ${c.numero_raid==null?"<br>Número oficial pendiente":""}
       </div>
 
       <div style="margin-top:10px">
@@ -1163,6 +1165,7 @@ function tarjetaCompetencia(c){
           "boton-principal"
         )}
 
+        ${enlace("Nómina",urlCompetencia(c,"nomina"))}
         ${enlace(
           "Resultados",
           urlCompetencia(c,"editar-resultados")
@@ -1185,7 +1188,7 @@ function tarjetaCompetencia(c){
 function mostrarTemporada(anio,competencias){
   const lista = competencias.filter(c=>
     temporadaDe(c)===anio
-  );
+  ).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)) || (a.numero_raid ?? 999999)-(b.numero_raid ?? 999999) || a.id-b.id);
 
   app.innerHTML = `
     <div class="ruta">
@@ -1250,7 +1253,7 @@ function mostrarTemporada(anio,competencias){
           <label>Buscar competencia</label>
           <input id="buscarCompetencia"
             data-sin-cambios
-            placeholder="Nombre, número o localidad">
+            placeholder="Nombre, número, club o localidad">
         </div>
 
         <div class="campo">
@@ -1280,7 +1283,7 @@ function mostrarTemporada(anio,competencias){
       const corta = km===60;
 
       const coincide = normalizar(
-        `${c.numero_raid ?? ""} ${c.nombre} ${c.localidad || ""}`
+        `${c.numero_raid ?? ""} ${c.nombre} ${c.localidad || ""} ${c.club || ""}`
       ).includes(texto);
 
       return coincide && (
@@ -1349,6 +1352,11 @@ async function validarCompetencia(datos,id=null){
 
   if(datos.distancia_km!==null && datos.distancia_km<=0){
     throw new Error("Distancia inválida.");
+  }
+
+  if(["votacion_abierta","votacion_cerrada"].includes(datos.estado)){
+    if(datos.numero_raid===null) throw new Error("Completá el número oficial antes de publicar.");
+    if(!id || !(await participantesDe(id)).length) throw new Error("Guardá la nómina antes de publicar o habilitar votaciones.");
   }
 
   if(datos.numero_raid!==null){
@@ -2811,7 +2819,7 @@ async function mostrarImportador(id,tipo){
       <div id="previewImportacion"></div>
     </div>
 
-    ${resultados?"":'<div id="participantesGuardados"></div>'}
+    ${resultados?"":'<div id="publicacionNomina"></div><div id="participantesGuardados"></div>'}
   `;
 
   if(!resultados){
@@ -2941,6 +2949,34 @@ async function mostrarImportarResultados(id){
   await mostrarImportador(id,"resultados");
 }
 
+function renderPublicacionNomina(id,total){
+  const zona=$("publicacionNomina");
+  if(!zona) return;
+  const c=competenciaActual;
+  const estados=["borrador","votacion_cerrada","votacion_abierta"];
+  if(!estados.includes(c.estado)){zona.innerHTML="";return;}
+  const listo=total>0 && Number.isInteger(Number(c.numero_raid)) && Number(c.numero_raid)>0;
+  const destino=c.estado==="borrador"?"votacion_cerrada":c.estado==="votacion_cerrada"?"votacion_abierta":"votacion_cerrada";
+  const titulo=c.estado==="borrador"?"Publicar nómina":c.estado==="votacion_cerrada"?"Habilitar votaciones":"Cerrar votaciones";
+  zona.innerHTML=`<div class="tarjeta"><h3>Publicación y votaciones</h3>
+    <p class="subtitulo">${c.estado==="borrador"?"Nómina sin publicar":c.estado==="votacion_cerrada"?"Votaciones cerradas · nómina disponible para publicación pública":"Votaciones abiertas"} · ${total} participantes guardados.</p>
+    ${!listo?`<p class="subtitulo">Completá el número oficial en General y guardá la nómina.</p>`:""}
+    <button class="boton boton-principal" id="btnPublicacionNomina" ${!listo?"disabled":""}>${titulo}</button><div id="mensajePublicacionNomina"></div></div>`;
+  $("btnPublicacionNomina").onclick=async()=>{
+    if(guardando || cambiosPendientes || !listo){alert("Guardá los cambios pendientes primero.");return;}
+    if(!confirm(titulo+"?")) return;
+    guardando=true; $("btnPublicacionNomina").disabled=true;
+    try{
+      const actual=await obtenerCompetencia(id);
+      if(!actual || actual.estado!==c.estado) throw new Error("El estado cambió. Recargá la página.");
+      if(!(await participantesDe(id)).length || !Number.isInteger(Number(actual.numero_raid)) || Number(actual.numero_raid)<1) throw new Error("Falta número oficial o nómina.");
+      const filas=await apiPatch("competencias","id=eq."+id+"&estado=eq."+c.estado,{estado:destino,updated_at:new Date().toISOString()});
+      limpiarCambios(); guardando=false; location.replace(urlCompetencia(filas[0],"nomina"));
+    }catch(error){mensaje("mensajePublicacionNomina",error.message,"error");}
+    finally{guardando=false; $("btnPublicacionNomina").disabled=false;}
+  };
+}
+
 async function listarParticipantes(id){
   const lista=await participantesDe(id);
 
@@ -2948,6 +2984,7 @@ async function listarParticipantes(id){
 
   if(!zona) return;
 
+  renderPublicacionNomina(id,lista.length);
   zona.innerHTML=`
     <div class="tarjeta">
       <h3>Participantes guardados (${lista.length})</h3>
@@ -4241,3 +4278,4 @@ setInterval(async()=>{
 </script>
 </body>
 </html>
+
